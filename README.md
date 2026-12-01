@@ -27,7 +27,7 @@ Billfold is a browser-based document builder for freelancers and small teams. Dr
 - **Document types.** Invoice, Estimate, Quote, Proforma, Receipt, Credit note or a custom title. Labels follow the type, so "Due" becomes "Valid until" on an estimate. One click converts an estimate or quote into an invoice.
 - **13 templates.** Classic, Modern Indigo, Minimal Mono, Swiss Grid, Freelancer, Agency, Studio Serif, Consultant, Bold Lime, Sunset, Eco Green, Slate Statement and Midnight.
 - **Spacing controls.** Compact, Comfortable and Roomy presets, sliders for page margins, section spacing and text size, and extra space above or below any single block.
-- **Rename any heading.** Billed to, From, Purchase order, column names, Subtotal and more can all be renamed from the Document tab.
+- **Rename any heading, right on the page.** Click Billed to, From, Due, column names, Subtotal, Total, the title and more, then type. The Document tab lists them all too.
 - **Fonts and colours.** Eight font families, brand and highlight colours, and a switch to apply the font to the whole page or headings only.
 - **Logo upload.** Drag in a PNG, JPG or SVG (up to 2 MB), set its size, and show or hide the company name beside it.
 - **PDF export with searchable text.** The page is rendered to A4 and an invisible text layer is added so the text can be selected and searched.

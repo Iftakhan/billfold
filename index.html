@@ -122,6 +122,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--on
 .paper .hf{font-family:var(--hf)}
 .blk{position:relative;padding:var(--py,14px) var(--px,56px);flex:none}
 .blk.flush{padding:0}
+.paper:not(.ex) [data-lab][contenteditable]{cursor:text;border-radius:3px;outline:0}.paper:not(.ex) [data-lab][contenteditable]:hover{box-shadow:0 0 0 2px rgba(138,144,153,.45)}.paper:not(.ex) [data-lab][contenteditable]:focus{box-shadow:0 0 0 2px var(--sel);background:rgba(110,160,255,.12)}
 .blk.footer{margin-top:auto}
 .paper:not(.ex) .blk:hover{outline:1px dashed #8A9099;outline-offset:-2px}
 .paper:not(.ex) .blk.sel{outline:2px solid var(--sel);outline-offset:-2px}
@@ -155,8 +156,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--on
 .paper.slate .blk.items,.paper.slate .blk.totals,.paper.slate .blk.notes{background:#F1F3F5}
 .paper.slate .blk.items{margin-top:28px;padding-top:30px}
 .paper.slate .tbl th{color:var(--main)}.paper.slate .tbl td{border-top:0;padding:3px 0}
-.paper.slate .tot .gt{border-top:0;border-top:1px solid var(--line)}.paper.slate .tot .gt span:last-child{color:var(--ink);font-size:20px}
-.paper.slate .tot div span:first-child{text-transform:uppercase;font-size:11px;letter-spacing:.04em;font-weight:700;color:var(--main)!important}
+.paper.slate .tot .gt{border-top:0;border-top:1px solid var(--line)}.paper.slate .tot .gt>span:last-child{color:var(--ink);font-size:20px}
+.paper.slate .tot div>span:first-child{text-transform:uppercase;font-size:11px;letter-spacing:.04em;font-weight:700;color:var(--main)!important}
 .lbl{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600}
 .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:12px;line-height:1.6}
 .tbl{width:100%;border-collapse:collapse;font-size:inherit}
@@ -166,7 +167,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--on
 .tot{margin-left:auto;width:270px;font-size:inherit}
 .tot div{display:flex;justify-content:space-between;padding:4px 0}
 .tot .gt{margin-top:8px;padding-top:12px;border-top:2px solid var(--ink);align-items:baseline;font-weight:700}
-.tot .gt span:last-child{font-family:var(--hf);font-size:24px;letter-spacing:-.02em;color:var(--main)}
+.tot .gt>span:last-child{font-family:var(--hf);font-size:24px;letter-spacing:-.02em;color:var(--main)}
 .pre{font-size:12px;line-height:1.65;white-space:pre-wrap}
 .sigl{margin-top:34px;width:220px;border-top:1px solid var(--ink);padding-top:6px;font-size:12px}
 .ftr{display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted);padding-top:12px;border-top:1px solid var(--line)}
@@ -327,18 +328,21 @@ else mark=`<div class="mono" style="width:${size}px;height:${size}px;background:
 return`<div class="brandrow">${mark}${g.showName?`<div><b>${esc(S.company.name||'[Your company]')}</b><small>${esc(S.company.email)}</small></div>`:''}</div>`}
 const ttlText=()=>S.titleText||L().title;
 const ttlSize=(n,base)=>n<=8?base:n<=12?Math.round(base*.72):Math.round(base*.55);
+let EXP=false;
+const ed=(k,d)=>`<span data-lab="${k}"${EXP?'':' contenteditable="true" spellcheck="false" title="Click to rename"'}>${esc(LB(k,d))}</span>`;
+const edT=t=>`<span data-lab="__title"${EXP?'':' contenteditable="true" spellcheck="false" title="Click to rename"'}>${esc(t)}</span>`;
 const BLK={
 header(){const s=S.style,t=ttlText(),T=totals(),l=L();
-if(s.v==='band')return`<div class="band" style="background:${s.main};color:${fgOn(s.main)}"><div class="r1">${brand()}<span style="font-size:13px;opacity:.8">${esc(S.number)} · ${fmtDate(S.issued)}</span></div><div class="r2"><h1 class="ttl" style="font-size:${ttlSize(t.length,88)}px">${esc(t)}</h1><div class="chip" style="background:${s.hi};color:${fgOn(s.hi)}"><small>${esc(LB('total',l.total))}</small><b>${money(T.total)}</b><small>${esc(LB('due',l.due))} ${fmtDate(S.due)}</small></div></div></div>`;
-if(s.v==='slate')return`<div class="hs"><h1 class="ttl" style="font-size:${ttlSize(t.length,34)}px">${esc(t)}</h1>${brand()}</div><div class="cols3 meta"><div><div class="lbl">${esc(LB('number','Invoice number'))}</div>${esc(S.number)}</div><div><div class="lbl">${esc(LB('issued','Date of issue'))}</div>${fmtDate(S.issued)}</div><div><div class="lbl">${esc(LB('due',l.due))}</div>${fmtDate(S.due)}</div></div>`;
-if(s.v==='big')return`<div class="hb">${brand()}<div class="lbl2">${esc(t)} · ${esc(S.number)}</div><div class="amt" style="font-size:${T.total>999999?56:72}px">${money(T.total)}</div></div>`;
-if(s.v==='center')return`<div class="hc">${brand()}<div style="display:flex;justify-content:center;margin-top:-4px"></div><h1 class="ttl" style="font-size:${ttlSize(t.length,46)}px">${esc(t)}</h1><div style="font-size:12px;color:var(--muted);margin-top:8px">${esc(S.number)} · ${fmtDate(S.issued)}</div></div>`;
-return`<div class="hp">${brand()}<div class="num"><h1 class="ttl" style="margin:0;font-size:${ttlSize(t.length,46)}px">${esc(t)}</h1>${esc(S.number)}</div></div>`},
-billto(){const l=L();const sl=S.style.v==='slate';const third=sl||S.po?`<div><div class="lbl">${esc(LB('po','Purchase order'))}</div>${esc(S.po)}</div>`:`<div><div class="lbl">${esc(LB('issued','Issued'))}</div>${fmtDate(S.issued)}<div class="lbl" style="margin-top:8px">${esc(LB('due',l.due))}</div>${fmtDate(S.due)}</div>`;return`<div class="cols3"><div><div class="lbl">${esc(LB('bill',l.bill))}</div><b>${esc(S.client.name||'[Client name]')}</b><br>${nl(S.client.address)}${S.client.email?'<br>'+esc(S.client.email):''}</div><div><div class="lbl">${esc(LB('from','From'))}</div><b>${esc(S.company.name||'[Your company]')}</b><br>${nl(S.company.address)}<br>${esc(S.company.email)}</div>${third}</div>`},
-items(){const c=S.cols;return`<table class="tbl"><thead><tr><th>${esc(LB('desc','Description'))}</th>${c.qty?`<th class="r">${esc(LB('qty','Qty'))}</th>`:''}${c.rate?`<th class="r">${esc(LB('rate','Rate'))}</th>`:''}<th class="r">${esc(LB('amount','Amount'))}</th></tr></thead><tbody>${S.items.map(i=>`<tr><td><b>${esc(i.desc||'Item')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</td>${c.qty?`<td class="r">${esc(i.qty)}</td>`:''}${c.rate?`<td class="r">${money(i.rate)}</td>`:''}<td class="r"><b>${money((+i.qty||0)*(+i.rate||0))}</b></td></tr>`).join('')}</tbody></table>`},
-totals(){const T=totals();return`<div class="tot"><div><span style="color:var(--muted)">${esc(LB('sub','Subtotal'))}</span><span>${money(T.sub)}</span></div>${+S.discount?`<div><span style="color:var(--muted)">${esc(LB('disc','Discount'))} ${+S.discount}%</span><span>−${money(T.disc)}</span></div>`:''}${+S.tax?`<div><span style="color:var(--muted)">${esc(LB('tax','Tax'))} ${+S.tax}%</span><span>${money(T.tax)}</span></div>`:''}<div class="gt"><span>${esc(LB('total',L().total))}</span><span>${money(T.total)}</span></div></div>`},
-payment(){return`<div class="lbl">${esc(LB('pay','Payment details'))}</div><div class="pre">${nl(S.payment)}</div>`},
-notes(){return`<div class="lbl">${esc(LB('notes','Notes & terms'))}</div><div class="pre">${nl(S.notes)}</div>`},
+if(s.v==='band')return`<div class="band" style="background:${s.main};color:${fgOn(s.main)}"><div class="r1">${brand()}<span style="font-size:13px;opacity:.8">${esc(S.number)} · ${fmtDate(S.issued)}</span></div><div class="r2"><h1 class="ttl" style="font-size:${ttlSize(t.length,88)}px">${edT(t)}</h1><div class="chip" style="background:${s.hi};color:${fgOn(s.hi)}"><small>${ed('total',l.total)}</small><b>${money(T.total)}</b><small>${ed('due',l.due)} ${fmtDate(S.due)}</small></div></div></div>`;
+if(s.v==='slate')return`<div class="hs"><h1 class="ttl" style="font-size:${ttlSize(t.length,34)}px">${edT(t)}</h1>${brand()}</div><div class="cols3 meta"><div><div class="lbl">${ed('number','Invoice number')}</div>${esc(S.number)}</div><div><div class="lbl">${ed('issued','Date of issue')}</div>${fmtDate(S.issued)}</div><div><div class="lbl">${ed('due',l.due)}</div>${fmtDate(S.due)}</div></div>`;
+if(s.v==='big')return`<div class="hb">${brand()}<div class="lbl2">${edT(t)} · ${esc(S.number)}</div><div class="amt" style="font-size:${T.total>999999?56:72}px">${money(T.total)}</div></div>`;
+if(s.v==='center')return`<div class="hc">${brand()}<div style="display:flex;justify-content:center;margin-top:-4px"></div><h1 class="ttl" style="font-size:${ttlSize(t.length,46)}px">${edT(t)}</h1><div style="font-size:12px;color:var(--muted);margin-top:8px">${esc(S.number)} · ${fmtDate(S.issued)}</div></div>`;
+return`<div class="hp">${brand()}<div class="num"><h1 class="ttl" style="margin:0;font-size:${ttlSize(t.length,46)}px">${edT(t)}</h1>${esc(S.number)}</div></div>`},
+billto(){const l=L();const sl=S.style.v==='slate';const third=sl||S.po?`<div><div class="lbl">${ed('po','Purchase order')}</div>${esc(S.po)}</div>`:`<div><div class="lbl">${ed('issued','Issued')}</div>${fmtDate(S.issued)}<div class="lbl" style="margin-top:8px">${ed('due',l.due)}</div>${fmtDate(S.due)}</div>`;return`<div class="cols3"><div><div class="lbl">${ed('bill',l.bill)}</div><b>${esc(S.client.name||'[Client name]')}</b><br>${nl(S.client.address)}${S.client.email?'<br>'+esc(S.client.email):''}</div><div><div class="lbl">${ed('from','From')}</div><b>${esc(S.company.name||'[Your company]')}</b><br>${nl(S.company.address)}<br>${esc(S.company.email)}</div>${third}</div>`},
+items(){const c=S.cols;return`<table class="tbl"><thead><tr><th>${ed('desc','Description')}</th>${c.qty?`<th class="r">${ed('qty','Qty')}</th>`:''}${c.rate?`<th class="r">${ed('rate','Rate')}</th>`:''}<th class="r">${ed('amount','Amount')}</th></tr></thead><tbody>${S.items.map(i=>`<tr><td><b>${esc(i.desc||'Item')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</td>${c.qty?`<td class="r">${esc(i.qty)}</td>`:''}${c.rate?`<td class="r">${money(i.rate)}</td>`:''}<td class="r"><b>${money((+i.qty||0)*(+i.rate||0))}</b></td></tr>`).join('')}</tbody></table>`},
+totals(){const T=totals();return`<div class="tot"><div><span style="color:var(--muted)">${ed('sub','Subtotal')}</span><span>${money(T.sub)}</span></div>${+S.discount?`<div><span style="color:var(--muted)">${ed('disc','Discount')} ${+S.discount}%</span><span>−${money(T.disc)}</span></div>`:''}${+S.tax?`<div><span style="color:var(--muted)">${ed('tax','Tax')} ${+S.tax}%</span><span>${money(T.tax)}</span></div>`:''}<div class="gt"><span>${ed('total',L().total)}</span><span>${money(T.total)}</span></div></div>`},
+payment(){return`<div class="lbl">${ed('pay','Payment details')}</div><div class="pre">${nl(S.payment)}</div>`},
+notes(){return`<div class="lbl">${ed('notes','Notes & terms')}</div><div class="pre">${nl(S.notes)}</div>`},
 signature(){return`<div class="sigl">${esc(S.sig||'Authorised signature')}</div>`},
 image(){return S.imageSrc?`<img src="${esc(S.imageSrc)}" alt="" style="max-width:100%;max-height:150px;object-fit:contain">`:`<div class="imgph">Add an image in the Block tab</div>`},
 divider(){return`<div style="border-top:1px solid var(--line)"></div>`},
@@ -347,6 +351,7 @@ const NAME=Object.fromEntries(LIB.map(l=>[l.t,l.n]));
 function blockHTML(b,ex){const isSel=!ex&&b.id===sel;const flush=b.type==='header'&&S.style.v==='band';
 const tb=isSel?`<div class="tag">${esc(NAME[b.type])}</div><div class="tbar" role="toolbar" aria-label="Block actions"><button type="button" data-act="up" aria-label="Move up">↑</button><button type="button" data-act="down" aria-label="Move down">↓</button><button type="button" data-act="dup" aria-label="Duplicate block">⧉</button><button type="button" data-act="del" aria-label="Delete block">×</button></div>`:'';
 const gp=(+b.gap||0)||(+b.gapb||0)?` style="margin-top:${+b.gap||0}px;margin-bottom:${+b.gapb||0}px"`:'';
+EXP=!!ex;
 return`<div class="blk ${b.type}${flush?' flush':''}${isSel?' sel':''}" data-id="${b.id}"${gp}${ex?'':' draggable="true"'}>${tb}${BLK[b.type]()}</div>`}
 function paperHTML(ex){return S.blocks.length?S.blocks.map(b=>blockHTML(b,ex)).join(''):`<div class="empty">Drag blocks here to build your document.</div>`}
 function renderPaper(){const a=paperAttrs(false),p=$('#paper');p.className=a.cls;p.setAttribute('style',a.style);p.innerHTML=paperHTML(false);
@@ -407,7 +412,13 @@ drag=null;dropAt=null;clearDrop()});
 /* ---------- paper interaction ---------- */
 $('#paper').addEventListener('click',e=>{const act=e.target.closest('[data-act]');const blk=e.target.closest('.blk');if(!blk)return;const id=blk.dataset.id;const i=S.blocks.findIndex(b=>b.id===id);
 if(act){const a=act.dataset.act;if(a==='up'&&i>0){[S.blocks[i-1],S.blocks[i]]=[S.blocks[i],S.blocks[i-1]]}else if(a==='down'&&i<S.blocks.length-1){[S.blocks[i+1],S.blocks[i]]=[S.blocks[i],S.blocks[i+1]]}else if(a==='dup'){const c={id:rid(),type:S.blocks[i].type};S.blocks.splice(i+1,0,c);sel=c.id}else if(a==='del'){S.blocks.splice(i,1);sel=null}renderAll();return}
+const lab=e.target.closest('[data-lab]');
+if(lab&&lab.isContentEditable){if(sel===id){return}const k=lab.dataset.lab;sel=id;tab='block';renderAll();const n=$('#paper .blk[data-id="'+id+'"] [data-lab="'+k+'"]');if(n){n.focus();const r=document.createRange();r.selectNodeContents(n);r.collapse(false);const g=getSelection();g.removeAllRanges();g.addRange(r)}return}
 sel=id;tab='block';renderAll()});
+$('#paper').addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.lab&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('#paper').addEventListener('paste',e=>{const t=e.target;if(t.dataset&&t.dataset.lab){e.preventDefault();const x=(e.clipboardData.getData('text/plain')||'').replace(/\s+/g,' ');document.execCommand('insertText',false,x)}});
+$('#paper').addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.lab){const b=t.closest('.blk');if(b)b.draggable=false}});
+$('#paper').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.lab){const b=t.closest('.blk');if(b)b.draggable=true;if(!t.textContent.trim()){if(t.dataset.lab==='__title')S.titleText='';else if(S.lab)S.lab[t.dataset.lab]='';}setTimeout(()=>{if(!document.activeElement||!document.activeElement.dataset||!document.activeElement.dataset.lab){renderPaper()}},0)}});
 $('#canvas').addEventListener('click',e=>{if(e.target.id==='canvas'||e.target.id==='zoomwrap'){sel=null;renderAll()}});
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel()});
 
@@ -416,7 +427,7 @@ function setPath(o,p,v){const k=p.split('.');let t=o;for(let i=0;i<k.length-1;i+
 document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLElement))return;
 if(el.dataset.sp){if(!S.space)S.space={};S.space[el.dataset.sp]=+el.value;const v=$('#'+el.id+'v');if(v)v.textContent=el.value;renderPaper();save();return}
 if(el.dataset.bgap){const b=S.blocks.find(x=>x.id===sel);if(b){b[el.dataset.bgap]=+el.value;const v=$('#'+(el.dataset.bgap==='gap'?'bg-av':'bg-bv'));if(v)v.textContent=el.value;renderPaper()}save();return}
-if(el.dataset.lab){if(!S.lab)S.lab={};S.lab[el.dataset.lab]=el.value;renderPaper();save();return}
+if(el.dataset.lab){const k=el.dataset.lab,v=el.isContentEditable?el.textContent.replace(/\s+/g,' '):el.value;if(k==='__title'){S.titleText=v;const pi=document.querySelector('#t-t');if(pi&&pi!==el)pi.value=v}else{if(!S.lab)S.lab={};S.lab[k]=v;const pi=document.querySelector('#lb-'+k);if(pi&&pi!==el)pi.value=v}if(!el.isContentEditable)renderPaper();save();return}
 if(el.dataset.bind){let v=el.value;if(el.dataset.num)v=parseFloat(v)||0;setPath(S,el.dataset.bind,v);if(el.dataset.bind==='logo.size'){const s=$('#logoSizeV');if(s)s.textContent=v}renderPaper();upTotal();save();return}
 if(el.dataset.f){const row=el.closest('[data-item]');const it=S.items.find(i=>i.id===row.dataset.item);if(it){it.qty=it.qty;it[el.dataset.f]=el.dataset.num?(el.value===''?'':parseFloat(el.value)||0):el.value}renderPaper();upTotal();save()}});
 function upTotal(){const t=$('#pTotal');if(t)t.textContent=money(totals().total)}
