@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Billfold Invoice Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Poppins:wght@500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout idea: dark workbench, three columns (blocks | paper on a dot grid | settings). Paper itself is a real A4 sheet. */
+:root{--bg:#0E0F12;--panel:#17181C;--panel2:#1F2026;--line:#2E3037;--text:#F1F1EE;--muted:#A3A4AB;--accent:#C6F432;--onacc:#0E0F12;--sel:#2F6BFF;--danger:#FF8A6B;--ui:'Instrument Sans',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--ui);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#app{display:flex;flex-direction:column;height:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.brand i{width:26px;height:26px;border-radius:8px;background:var(--accent);display:block}
+.pill{font-size:12px;font-weight:700;color:var(--onacc);background:var(--accent);padding:3px 10px;border-radius:99px}
+.sp{flex:1 1 20px}
+.btn{height:40px;padding:0 14px;border:1px solid var(--line);background:transparent;border-radius:10px;font-weight:600;font-size:13px}
+.btn:hover{background:var(--panel2)}
+.btn.pri{background:var(--accent);color:var(--onacc);border-color:var(--accent);font-weight:700}
+.btn.pri:hover{filter:brightness(.94)}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.main{flex:1;min-height:0;display:flex;gap:12px;padding:0 12px 12px}
+.left,.right{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;overflow:auto;flex:none}
+.left{width:240px}
+.right{width:330px}
+.h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.lib{display:flex;flex-direction:column;gap:4px}
+.lib button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 8px;border:0;border-radius:10px;background:transparent;text-align:left;cursor:grab}
+.lib button:hover{background:var(--panel2)}
+.lib .k{width:28px;height:28px;border-radius:8px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);flex:none}
+.lib b{font-weight:600;font-size:13px;display:block}
+.lib small{color:var(--muted);font-size:11px}
+.hint{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 12px}
+#canvas{flex:1;min-width:0;position:relative;overflow:auto;border-radius:16px;background-color:#13141A;background-image:radial-gradient(#2A2B33 1px,transparent 1px);background-size:20px 20px;padding:28px 24px 84px}
+#zoomwrap{width:794px;margin:0 auto}
+.dock{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;z-index:5}
+.dock button{min-width:40px;height:40px;border:0;background:transparent;border-radius:8px;font-weight:600}
+.dock button:hover{background:var(--panel2)}
+.tabs{display:flex;gap:4px;padding:3px;background:var(--bg);border-radius:10px;margin-bottom:14px}
+.tabs button{flex:1;height:38px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;font-size:13px}
+.tabs button[aria-selected=true]{background:var(--panel2);color:var(--text)}
+.f{margin-bottom:12px}
+.f label,.lab{display:block;font-size:12px;font-weight:600;margin-bottom:6px}
+.f input,.f select,.f textarea,.in{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.f textarea{resize:vertical;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:10px;min-height:38px;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip2{height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:13px}
+.chip2[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.sw button{width:32px;height:32px;border-radius:99px;border:2px solid var(--panel);outline:1px solid var(--line)}
+.sw button[aria-pressed=true]{outline:2px solid var(--text)}
+.sw input[type=color]{width:40px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fonts{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fonts button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:transparent;text-align:left}
+.fonts button[aria-checked=true]{border-color:var(--text);background:var(--panel2)}
+.fonts .aa{width:32px;font-size:20px;font-weight:600}
+.fonts .nm{flex:1;font-size:15px}
+.fonts small{color:var(--muted);font-size:11px}
+.seg{display:flex;gap:4px;padding:3px;background:var(--bg);border-radius:10px;margin-bottom:14px}
+.seg button{flex:1;height:38px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--text)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 14px;border:1.5px dashed #4A4C55;border-radius:14px;background:var(--bg);text-align:center;cursor:pointer;margin-bottom:12px}
+.drop.over{border-color:var(--accent);background:#1B1F10}
+.drop b{font-size:14px}.drop small{color:var(--muted);font-size:12px}
+.frow{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.frow img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.frow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.link{border:0;background:transparent;color:var(--danger);font-weight:600;font-size:12px;height:36px;padding:0 8px}
+.irow{padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.irow input{min-height:38px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.irow .nums{display:grid;grid-template-columns:1fr 1fr 40px;gap:6px}
+.irow .x{border:0;background:var(--panel2);border-radius:8px;font-size:16px}
+.sum{display:flex;justify-content:space-between;padding:12px 0 4px;font-weight:700}
+.ph{font-size:13px;color:var(--muted);line-height:1.6;padding:6px 2px}
+/* dialogs */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:calc(100vw - 24px)}
+dialog::backdrop{background:rgba(5,6,8,.72)}
+#dlgSend{width:600px}
+#dlgTpl{width:1100px;max-height:calc(100vh - 32px)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.dh h2{margin:0;font-size:20px}.dh p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.xb{width:40px;height:40px;border:0;border-radius:10px;background:var(--panel2);font-size:18px}
+.rcp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.rcp input{flex:1 1 120px;min-width:0;border:0;background:transparent;height:30px;outline:none}
+.rcp:focus-within{outline:2px solid var(--accent)}
+.rc{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 12px;border-radius:99px;background:var(--panel2);font-size:13px}
+.rc.bad{background:#3A1E17;color:var(--danger)}
+.rc button{width:22px;height:22px;border:0;border-radius:99px;background:rgba(255,255,255,.12);line-height:1}
+.att{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:13px;margin:4px 0 8px}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:18px}
+.note{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 0 0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--onacc)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;overflow:auto;max-height:calc(100vh - 170px);padding:2px}
+.tc .th{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.tc .mt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.tc b{font-size:14px;display:block}.tc small{color:var(--muted);font-size:12px}
+.bd{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:99px;background:#17181C;color:#fff;font-size:10px;font-weight:700}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--text);color:#111;padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;z-index:50;opacity:0;pointer-events:none;transition:opacity .15s}
+#toast.on{opacity:1}
+@media(max-width:1100px){html,body{height:auto}#app{height:auto}.main{flex-wrap:wrap}.left,.right{width:100%}#canvas{flex:1 1 100%;order:-1;overflow:visible}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- the paper (A4 at 96 dpi) ---------- */
+.paper{--main:#0B2E26;--hi:#C6F432;--ink:#14161A;--muted:#5B6168;--line:#E2E1DC;--paper:#fff;--hf:'Space Grotesk',sans-serif;--bf:Inter,sans-serif;width:794px;min-height:1123px;background:var(--paper);color:var(--ink);font-family:var(--bf);font-size:13px;line-height:1.5;position:relative;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.paper.ex{box-shadow:none}
+.paper.frame{border:8px solid var(--main)}
+.paper.strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:15%;background:var(--main)}
+.paper.strip .blk{padding-left:calc(15% + 40px)}
+.paper .hf{font-family:var(--hf)}
+.blk{position:relative;padding:14px 56px;flex:none}
+.blk.flush{padding:0}
+.blk.footer{margin-top:auto}
+.paper:not(.ex) .blk:hover{outline:1px dashed #8A9099;outline-offset:-2px}
+.paper:not(.ex) .blk.sel{outline:2px solid var(--sel);outline-offset:-2px}
+.blk.dragging{opacity:.4}
+.blk.drop-before::before,.blk.drop-after::after{content:"";position:absolute;left:0;right:0;height:4px;background:var(--sel);z-index:6;border-radius:2px}
+.blk.drop-before::before{top:-2px}.blk.drop-after::after{bottom:-2px}
+.tag{position:absolute;left:0;top:0;z-index:7;background:var(--sel);color:#fff;font:600 11px var(--ui);padding:3px 9px;border-radius:0 0 6px 0}
+.tbar{position:absolute;right:10px;top:-38px;z-index:7;display:flex;gap:2px;padding:3px;background:#0E0F12;border-radius:9px}
+.tbar button{width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:14px}
+.tbar button:hover{background:#2A2B33}
+.band{padding:44px 56px 36px;display:flex;flex-direction:column;gap:52px}
+.band .r1,.band .r2{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.ttl{margin:0;font-family:var(--hf);font-weight:700;letter-spacing:-.05em;line-height:.92}
+.chip{padding:14px 20px;border-radius:14px;text-align:right;display:flex;flex-direction:column;gap:2px;flex:none}
+.chip small{font-size:11px;font-weight:600;opacity:.85}
+.chip b{font-family:var(--hf);font-size:30px;letter-spacing:-.03em}
+.brandrow{display:flex;align-items:center;gap:12px}
+.brandrow b{font-size:15px;font-family:var(--hf)}
+.brandrow small{display:block;font-size:12px;opacity:.75}
+.mono{display:flex;align-items:center;justify-content:center;border-radius:10px;font:700 18px var(--hf);flex:none}
+.hp{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.hp .ttl{font-size:46px;color:var(--main);letter-spacing:-.03em}
+.hp .num{text-align:right;font-size:12px;color:var(--muted)}
+.hb .lbl2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:18px}
+.hb .amt{font-family:var(--hf);font-size:72px;font-weight:700;letter-spacing:-.05em;line-height:1.05;color:var(--main)}
+.hc{text-align:center}
+.hc .ttl{font-size:46px;letter-spacing:-.01em;padding:10px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:16px;color:var(--ink)}
+.lbl{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:12px;line-height:1.6}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:11px;color:var(--muted);text-align:left;font-weight:600;padding:0 0 8px}
+.tbl td{padding:13px 0;border-top:1px solid var(--line);vertical-align:top}
+.tbl .r{text-align:right}.tbl td small{display:block;color:var(--muted);font-size:12px}
+.tot{margin-left:auto;width:270px;font-size:13px}
+.tot div{display:flex;justify-content:space-between;padding:4px 0}
+.tot .gt{margin-top:8px;padding-top:12px;border-top:2px solid var(--ink);align-items:baseline;font-weight:700}
+.tot .gt span:last-child{font-family:var(--hf);font-size:24px;letter-spacing:-.02em;color:var(--main)}
+.pre{font-size:12px;line-height:1.65;white-space:pre-wrap}
+.sigl{margin-top:34px;width:220px;border-top:1px solid var(--ink);padding-top:6px;font-size:12px}
+.ftr{display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted);padding-top:12px;border-top:1px solid var(--line)}
+.empty{padding:80px 56px;text-align:center;color:var(--muted)}
+.imgph{border:1.5px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+<div class="brand"><i></i>Billfold</div>
+<span id="docName" style="font-weight:600"></span><span class="pill" id="docType"></span>
+<span class="sp"></span>
+<button class="btn" id="btnConvert" type="button" hidden>Convert to invoice</button>
+<button class="btn" id="btnTpl" type="button">Templates</button>
+<button class="btn" id="btnSend" type="button">Send</button>
+<button class="btn pri" id="btnPdf" type="button">Download PDF</button>
+</header>
+<div class="main">
+<aside class="left" aria-label="Blocks">
+<h2 class="h">Blocks</h2>
+<p class="hint">Drag a block onto the page, or press Enter on one to add it.</p>
+<div class="lib" id="lib"></div>
+</aside>
+<main id="canvas" aria-label="Document">
+<div id="zoomwrap"><div id="paper"></div></div>
+<div class="dock"><button type="button" id="zOut" aria-label="Zoom out">−</button><span id="zPct" style="min-width:52px;text-align:center;font-weight:600">100%</span><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zFit">Fit</button></div>
+</main>
+<aside class="right" aria-label="Settings">
+<div class="tabs" role="tablist" id="tabs">
+<button role="tab" data-tab="block" type="button">Block</button>
+<button role="tab" data-tab="doc" type="button">Document</button>
+<button role="tab" data-tab="design" type="button">Design</button>
+</div>
+<div id="panel"></div>
+</aside>
+</div>
+</div>
+
+<dialog id="dlgTpl" aria-label="Templates">
+<div class="dh"><div><h2>Choose a template</h2><p>12 designs. Your content stays; only the look changes.</p></div><button class="xb" type="button" data-close aria-label="Close">×</button></div>
+<div class="grid" id="tplGrid"></div>
+</dialog>
+
+<dialog id="dlgSend" aria-label="Send">
+<div class="dh"><div><h2 id="sTitle">Send</h2><p id="sSub"></p></div><button class="xb" type="button" data-close aria-label="Close">×</button></div>
+<div class="f"><label for="in-to">To</label><div class="rcp" id="rc-to"><input id="in-to" data-rc="to" placeholder="Add recipient"></div></div>
+<div class="f"><label for="in-cc">Cc</label><div class="rcp" id="rc-cc"><input id="in-cc" data-rc="cc" placeholder="Add Cc, for example HR"></div></div>
+<div class="f" id="bccRow" hidden><label for="in-bcc">Bcc</label><div class="rcp" id="rc-bcc"><input id="in-bcc" data-rc="bcc" placeholder="Add Bcc"></div></div>
+<button class="link" id="addBcc" type="button" style="color:var(--accent)">Add Bcc</button>
+<div class="f"><label for="sSubj">Subject</label><input id="sSubj"></div>
+<div class="f"><label for="sMsg">Message</label><textarea id="sMsg" rows="6"></textarea></div>
+<div class="att" id="sAtt"></div>
+<label class="chk"><input type="checkbox" id="sCopy"> Send me a copy (Cc my company email)</label>
+<label class="chk"><input type="checkbox" id="sRem"> Remember these Cc and Bcc for this client</label>
+<p class="note">This opens your email app with everything filled in. Download the PDF first and attach it, because email apps cannot attach files for you. If nothing opens, copy the text and addresses below into any email.</p>
+<div class="acts">
+<button class="btn" type="button" id="sCopyTxt">Copy email text</button>
+<button class="btn" type="button" id="sCopyAddr">Copy addresses</button>
+<button class="btn" type="button" id="sPdf">Download PDF</button>
+<a class="btn pri" id="sMail" href="#" target="_blank" rel="noopener">Open in email app</a>
+</div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+const rid=()=>'b'+Math.random().toString(36).slice(2,9);
+
+/* ---------- data ---------- */
+const FONTS=[
+{n:'Inter',c:"Inter,sans-serif",k:'Neutral sans'},
+{n:'Plus Jakarta Sans',c:"'Plus Jakarta Sans',sans-serif",k:'Friendly sans'},
+{n:'DM Sans',c:"'DM Sans',sans-serif",k:'Clean sans'},
+{n:'Space Grotesk',c:"'Space Grotesk',sans-serif",k:'Techy sans'},
+{n:'Poppins',c:"Poppins,sans-serif",k:'Rounded sans'},
+{n:'Playfair Display',c:"'Playfair Display',serif",k:'Elegant serif'},
+{n:'Lora',c:"Lora,serif",k:'Book serif'},
+{n:'IBM Plex Mono',c:"'IBM Plex Mono',monospace",k:'Monospace'}];
+const fontCss=n=>(FONTS.find(f=>f.n===n)||FONTS[0]).c;
+const TPL=[
+{id:'classic',n:'Classic',t:'Ruled lines, prints in black and white',v:'plain',main:'#17181C',hi:'#17181C',font:'Inter',scope:'all',b:'Popular'},
+{id:'indigo',n:'Modern Indigo',t:'Colour header, clear total',v:'band',main:'#4338CA',hi:'#FFFFFF',font:'Plus Jakarta Sans',scope:'all',b:'Popular'},
+{id:'mono',n:'Minimal Mono',t:'Huge amount, lots of white space',v:'big',main:'#17181C',hi:'#17181C',font:'IBM Plex Mono',scope:'all'},
+{id:'swiss',n:'Swiss Grid',t:'Oversized type, one hot accent',v:'big',main:'#D9380A',hi:'#D9380A',font:'Space Grotesk',scope:'headings'},
+{id:'freelancer',n:'Freelancer',t:'Simple and friendly for solo work',v:'plain',main:'#2563EB',hi:'#2563EB',font:'DM Sans',scope:'all'},
+{id:'agency',n:'Agency',t:'Side bar with a bold brand colour',v:'plain',strip:1,main:'#E4572E',hi:'#E4572E',font:'Poppins',scope:'headings'},
+{id:'serif',n:'Studio Serif',t:'Centred serif title, calm and formal',v:'center',main:'#8A5A2B',hi:'#8A5A2B',font:'Playfair Display',scope:'headings',paper:'#FBF8F2',b:'New'},
+{id:'consultant',n:'Consultant',t:'Framed page, navy and professional',v:'plain',frame:1,main:'#1E3A5F',hi:'#1E3A5F',font:'Lora',scope:'headings'},
+{id:'bold',n:'Bold Lime',t:'Dark header, lime total chip',v:'band',main:'#0B2E26',hi:'#C6F432',font:'Space Grotesk',scope:'headings',b:'New'},
+{id:'sunset',n:'Sunset',t:'Warm rust header for creatives',v:'band',main:'#B4411F',hi:'#FFE3D6',font:'Plus Jakarta Sans',scope:'all'},
+{id:'eco',n:'Eco Green',t:'Green side bar, relaxed feel',v:'plain',strip:1,main:'#1F7A4D',hi:'#1F7A4D',font:'DM Sans',scope:'all'},
+{id:'midnight',n:'Midnight',t:'Dark paper with a lime accent',v:'plain',main:'#C6F432',hi:'#C6F432',font:'Inter',scope:'all',dark:1,b:'Dark'}];
+const tplStyle=t=>({tid:t.id,v:t.v,main:t.main,hi:t.hi,font:t.font,scope:t.scope,strip:!!t.strip,frame:!!t.frame,dark:!!t.dark,paperBg:t.paper||''});
+const LABELS={
+'Invoice':{title:'Invoice',bill:'Billed to',due:'Due',total:'Total due',pre:'INV'},
+'Estimate':{title:'Estimate',bill:'Prepared for',due:'Valid until',total:'Estimated total',pre:'EST'},
+'Quote':{title:'Quote',bill:'Quoted to',due:'Valid until',total:'Quoted total',pre:'QUO'},
+'Proforma':{title:'Proforma invoice',bill:'Billed to',due:'Payment due',total:'Total due',pre:'PRO'},
+'Receipt':{title:'Receipt',bill:'Received from',due:'Paid on',total:'Amount paid',pre:'REC'},
+'Credit note':{title:'Credit note',bill:'Credited to',due:'Issued',total:'Credit total',pre:'CN'},
+'Custom':{title:'Document',bill:'Billed to',due:'Due',total:'Total',pre:'DOC'}};
+const LIB=[
+{t:'header',n:'Header',d:'Logo, title, total',k:'Aa'},{t:'billto',n:'Bill to',d:'Client, sender, dates',k:'@'},
+{t:'items',n:'Line items',d:'Rows with qty and rate',k:'≡'},{t:'totals',n:'Totals',d:'Subtotal, tax, total',k:'Σ'},
+{t:'payment',n:'Payment details',d:'Bank or payment info',k:'$'},{t:'notes',n:'Notes & terms',d:'Terms, thank-you note',k:'¶'},
+{t:'signature',n:'Signature',d:'Name above a line',k:'✍'},{t:'image',n:'Image / QR',d:'Stamp, QR code, banner',k:'▣'},
+{t:'divider',n:'Divider',d:'A rule for spacing',k:'—'},{t:'footer',n:'Footer',d:'Registration, contact',k:'_'}];
+const CUR=['USD','EUR','GBP','BDT','INR','CAD','AUD','JPY','AED','SGD'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function sample(){
+const d=new Date(),d2=new Date(Date.now()+14*864e5);
+return{type:'Invoice',titleText:'Invoice',number:'INV-0042',issued:iso(d),due:iso(d2),currency:'USD',tax:10,discount:0,
+company:{name:'Your company',email:'hello@yourcompany.com',address:'[Address line]\n[City, Country]'},
+client:{name:'Harbor & Pine Co.',email:'accounts@harborpine.example',address:'12 Market Street'},
+items:[{id:rid(),desc:'Brand identity design',sub:'Logo, palette, guidelines',qty:1,rate:2400},{id:rid(),desc:'Website design',sub:'Five pages, responsive',qty:1,rate:3200},{id:rid(),desc:'Monthly support retainer',sub:'Dec to Feb',qty:3,rate:450}],
+cols:{qty:true,rate:true},
+payment:'Account name: Your company\nAccount no.: [0000 0000]\nReference: INV-0042',
+notes:'Payment is due within 14 days. Thank you for your business.',
+sig:'Your name',footerL:'Your company · Reg. no. [000000]',footerR:'hello@yourcompany.com',imageSrc:'',
+logo:{src:'',name:'',size:44,showName:true},
+blocks:['header','billto','items','totals','payment','notes','footer'].map(t=>({id:rid(),type:t})),
+style:tplStyle(TPL.find(t=>t.id==='bold'))};}
+let S=sample(),sel=null,tab='block',zoomMul=1;
+try{const raw=localStorage.getItem('billfold-v1');if(raw){const p=JSON.parse(raw);if(p&&p.blocks&&p.items){S=Object.assign(sample(),p)}}}catch(e){}
+let st=null;const save=()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem('billfold-v1',JSON.stringify(S))}catch(e){}},400)};
+
+/* ---------- helpers ---------- */
+const L=()=>LABELS[S.type]||LABELS.Invoice;
+const money=n=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency:S.currency}).format(n||0)}catch(e){return String(n)}};
+const fmtDate=s=>{if(!s)return'';const p=s.split('-');if(p.length!==3)return s;return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+function totals(s){s=s||S;const sub=s.items.reduce((a,i)=>a+(+i.qty||0)*(+i.rate||0),0);const disc=sub*(+s.discount||0)/100;const tax=(sub-disc)*(+s.tax||0)/100;return{sub,disc,tax,total:sub-disc+tax}}
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Browser storage is full or blocked, so that could not be saved.');return false}};
+const moneyIn=(n,c)=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency:c}).format(n||0)}catch(e){return String(n)}};
+const hex2=h=>{h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
+const lum=h=>{const[a,b,c]=hex2(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a+.7152*b+.0722*c};
+const fgOn=h=>lum(h)>.4?'#14161A':'#FFFFFF';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const colors=()=>{const s=S.style;return s.dark?{paper:'#17181C',ink:'#F1F1EE',muted:'#A3A4AB',line:'#33353D'}:{paper:s.paperBg||'#FFFFFF',ink:'#14161A',muted:'#5B6168',line:'#E2E1DC'}};
+function paperAttrs(ex){const s=S.style,c=colors();const hf=fontCss(s.font),bf=s.scope==='all'?hf:'Inter,sans-serif';
+return{cls:'paper'+(s.frame?' frame':'')+(s.strip?' strip':'')+(ex?' ex':''),style:`--main:${s.main};--hi:${s.hi};--ink:${c.ink};--muted:${c.muted};--line:${c.line};--paper:${c.paper};--hf:${hf};--bf:${bf}`}}
+
+/* ---------- block renderers ---------- */
+function brand(color){const g=S.logo,size=g.size;let mark='';
+if(g.src)mark=`<img src="${esc(g.src)}" alt="" style="height:${size}px;max-width:200px;object-fit:contain">`;
+else mark=`<div class="mono" style="width:${size}px;height:${size}px;background:${S.style.v==='band'?S.style.hi:S.style.main};color:${fgOn(S.style.v==='band'?S.style.hi:S.style.main)}">${esc((S.company.name||'Y').trim().charAt(0).toUpperCase())}</div>`;
+return`<div class="brandrow">${mark}${g.showName?`<div><b>${esc(S.company.name||'[Your company]')}</b><small>${esc(S.company.email)}</small></div>`:''}</div>`}
+const ttlText=()=>S.titleText||L().title;
+const ttlSize=(n,base)=>n<=8?base:n<=12?Math.round(base*.72):Math.round(base*.55);
+const BLK={
+header(){const s=S.style,t=ttlText(),T=totals(),l=L();
+if(s.v==='band')return`<div class="band" style="background:${s.main};color:${fgOn(s.main)}"><div class="r1">${brand()}<span style="font-size:13px;opacity:.8">${esc(S.number)} · ${fmtDate(S.issued)}</span></div><div class="r2"><h1 class="ttl" style="font-size:${ttlSize(t.length,88)}px">${esc(t)}</h1><div class="chip" style="background:${s.hi};color:${fgOn(s.hi)}"><small>${esc(l.total)}</small><b>${money(T.total)}</b><small>${esc(l.due)} ${fmtDate(S.due)}</small></div></div></div>`;
+if(s.v==='big')return`<div class="hb">${brand()}<div class="lbl2">${esc(t)} · ${esc(S.number)}</div><div class="amt" style="font-size:${T.total>999999?56:72}px">${money(T.total)}</div></div>`;
+if(s.v==='center')return`<div class="hc">${brand()}<div style="display:flex;justify-content:center;margin-top:-4px"></div><h1 class="ttl" style="font-size:${ttlSize(t.length,46)}px">${esc(t)}</h1><div style="font-size:12px;color:var(--muted);margin-top:8px">${esc(S.number)} · ${fmtDate(S.issued)}</div></div>`;
+return`<div class="hp">${brand()}<div class="num"><h1 class="ttl" style="margin:0;font-size:${ttlSize(t.length,46)}px">${esc(t)}</h1>${esc(S.number)}</div></div>`},
+billto(){const l=L();return`<div class="cols3"><div><div class="lbl">${esc(l.bill)}</div><b>${esc(S.client.name||'[Client name]')}</b><br>${nl(S.client.address)}${S.client.email?'<br>'+esc(S.client.email):''}</div><div><div class="lbl">From</div><b>${esc(S.company.name||'[Your company]')}</b><br>${nl(S.company.address)}<br>${esc(S.company.email)}</div><div><div class="lbl">Issued</div>${fmtDate(S.issued)}<div class="lbl" style="margin-top:8px">${esc(l.due)}</div>${fmtDate(S.due)}</div></div>`},
+items(){const c=S.cols;return`<table class="tbl"><thead><tr><th>Description</th>${c.qty?'<th class="r">Qty</th>':''}${c.rate?'<th class="r">Rate</th>':''}<th class="r">Amount</th></tr></thead><tbody>${S.items.map(i=>`<tr><td><b>${esc(i.desc||'Item')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</td>${c.qty?`<td class="r">${esc(i.qty)}</td>`:''}${c.rate?`<td class="r">${money(i.rate)}</td>`:''}<td class="r"><b>${money((+i.qty||0)*(+i.rate||0))}</b></td></tr>`).join('')}</tbody></table>`},
+totals(){const T=totals();return`<div class="tot"><div><span style="color:var(--muted)">Subtotal</span><span>${money(T.sub)}</span></div>${+S.discount?`<div><span style="color:var(--muted)">Discount ${+S.discount}%</span><span>−${money(T.disc)}</span></div>`:''}${+S.tax?`<div><span style="color:var(--muted)">Tax ${+S.tax}%</span><span>${money(T.tax)}</span></div>`:''}<div class="gt"><span>${esc(L().total)}</span><span>${money(T.total)}</span></div></div>`},
+payment(){return`<div class="lbl">Payment details</div><div class="pre">${nl(S.payment)}</div>`},
+notes(){return`<div class="lbl">Notes & terms</div><div class="pre">${nl(S.notes)}</div>`},
+signature(){return`<div class="sigl">${esc(S.sig||'Authorised signature')}</div>`},
+image(){return S.imageSrc?`<img src="${esc(S.imageSrc)}" alt="" style="max-width:100%;max-height:150px;object-fit:contain">`:`<div class="imgph">Add an image in the Block tab</div>`},
+divider(){return`<div style="border-top:1px solid var(--line)"></div>`},
+footer(){return`<div class="ftr"><span>${esc(S.footerL)}</span><span>${esc(S.footerR)}</span></div>`}};
+const NAME=Object.fromEntries(LIB.map(l=>[l.t,l.n]));
+function blockHTML(b,ex){const isSel=!ex&&b.id===sel;const flush=b.type==='header'&&S.style.v==='band';
+const tb=isSel?`<div class="tag">${esc(NAME[b.type])}</div><div class="tbar" role="toolbar" aria-label="Block actions"><button type="button" data-act="up" aria-label="Move up">↑</button><button type="button" data-act="down" aria-label="Move down">↓</button><button type="button" data-act="dup" aria-label="Duplicate block">⧉</button><button type="button" data-act="del" aria-label="Delete block">×</button></div>`:'';
+return`<div class="blk ${b.type}${flush?' flush':''}${isSel?' sel':''}" data-id="${b.id}"${ex?'':' draggable="true"'}>${tb}${BLK[b.type]()}</div>`}
+function paperHTML(ex){return S.blocks.length?S.blocks.map(b=>blockHTML(b,ex)).join(''):`<div class="empty">Drag blocks here to build your document.</div>`}
+function renderPaper(){const a=paperAttrs(false),p=$('#paper');p.className=a.cls;p.setAttribute('style',a.style);p.innerHTML=paperHTML(false);
+$('#btnConvert').hidden=!(S.type==='Estimate'||S.type==='Quote');$('#docName').textContent=S.number;$('#docType').textContent=S.type;document.title='Billfold · '+S.number;fit()}
+
+/* ---------- zoom ---------- */
+function fit(){const c=$('#canvas');const w=c.clientWidth-48;const f=Math.min(1,w/794)*zoomMul;$('#zoomwrap').style.zoom=f;$('#zPct').textContent=Math.round(f*100)+'%'}
+new ResizeObserver(fit).observe($('#canvas'));
+$('#zIn').onclick=()=>{zoomMul=Math.min(1.6,zoomMul+.1);fit()};$('#zOut').onclick=()=>{zoomMul=Math.max(.4,zoomMul-.1);fit()};$('#zFit').onclick=()=>{zoomMul=1;fit()};
+
+/* ---------- panel ---------- */
+const F=(id,label,path,val,o)=>{o=o||{};return`<div class="f"><label for="${id}">${label}</label>${o.area?`<textarea id="${id}" rows="${o.rows||3}" data-bind="${path}">${esc(val)}</textarea>`:`<input id="${id}" ${o.type?`type="${o.type}"`:''} ${o.num?'data-num="1" inputmode="decimal"':''} value="${esc(val)}" data-bind="${path}" ${o.ph?`placeholder="${esc(o.ph)}"`:''}>`}</div>`};
+const CK=(id,label,path,on)=>`<label class="chk"><input type="checkbox" id="${id}" data-check="${path}" ${on?'checked':''}> ${label}</label>`;
+const dropHTML=(id,title)=>`<label class="drop" for="${id}" data-dz="${id}"><b>${title}</b><small>Drag a file here, or click to browse</small><small>PNG, JPG or SVG, up to 2 MB</small></label><input class="sr" type="file" id="${id}" accept="image/png,image/jpeg,image/svg+xml">`;
+function panelBlock(){const b=S.blocks.find(x=>x.id===sel);
+if(!b)return`<p class="ph">Click any part of the page to edit it here, or drag blocks from the left onto the page.</p><p class="ph">Tip: use the arrows on a selected block to move it, or drag it to a new spot.</p>`;
+const T=b.type;let h=`<h2 class="h">${esc(NAME[T])}</h2>`;
+if(T==='header'){h+=F('c-name','Company name','company.name',S.company.name)+F('c-mail','Email','company.email',S.company.email)+F('c-addr','Address','company.address',S.company.address,{area:1})+`<div class="lab">Logo</div>`+(S.logo.src?`<div class="frow"><img src="${esc(S.logo.src)}" alt=""><span>${esc(S.logo.name||'Logo')}</span><label class="btn" for="logoFile" style="display:inline-flex;align-items:center">Replace</label><button class="link" type="button" data-rm="logo">Remove</button></div><input class="sr" type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml">`:dropHTML('logoFile','Drop your logo here'))+`<div class="f"><label for="logoSize">Size: <span id="logoSizeV">${S.logo.size}</span> px</label><input type="range" id="logoSize" min="24" max="120" value="${S.logo.size}" data-bind="logo.size" data-num="1" style="min-height:0;padding:0;accent-color:#C6F432"></div>`+CK('c-showname','Show company name beside logo','logo.showName',S.logo.showName)}
+else if(T==='billto'){const cl=lsGet('billfold-clients',[]);h+=`<div class="f"><label for="cl-pick">Saved clients</label><select id="cl-pick"><option value="">${cl.length?'Choose a saved client':'No saved clients yet'}</option>${cl.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div><div class="two" style="margin-bottom:12px"><button class="btn" type="button" id="cl-save">Save this client</button><button class="btn" type="button" id="cl-del">Remove saved</button></div>`+F('k-name','Client name','client.name',S.client.name)+F('k-mail','Client email','client.email',S.client.email)+F('k-addr','Client address','client.address',S.client.address,{area:1})+`<div class="two">${F('d-iss','Issued','issued',S.issued,{type:'date'})}${F('d-due',esc(L().due),'due',S.due,{type:'date'})}</div>`}
+else if(T==='items'){h+=S.items.map(i=>`<div class="irow" data-item="${i.id}"><input id="i-d-${i.id}" aria-label="Description" placeholder="Description" data-f="desc" value="${esc(i.desc)}"><input id="i-s-${i.id}" aria-label="Details" placeholder="Details (optional)" data-f="sub" value="${esc(i.sub)}"><div class="nums"><input id="i-q-${i.id}" aria-label="Quantity" placeholder="Qty" inputmode="decimal" data-f="qty" data-num="1" value="${esc(i.qty)}"><input id="i-r-${i.id}" aria-label="Rate" placeholder="Rate" inputmode="decimal" data-f="rate" data-num="1" value="${esc(i.rate)}"><button class="x" type="button" data-del-item="${i.id}" aria-label="Remove line">×</button></div></div>`).join('')+`<button class="btn" type="button" id="addItem" style="width:100%">+ Add line item</button><div class="sum"><span>Total</span><span id="pTotal">${money(totals().total)}</span></div>`+CK('col-q','Show quantity column','cols.qty',S.cols.qty)+CK('col-r','Show rate column','cols.rate',S.cols.rate)}
+else if(T==='totals'){h+=`<div class="f"><label for="cur">Currency</label><select id="cur" data-bind="currency">${CUR.map(c=>`<option${c===S.currency?' selected':''}>${c}</option>`).join('')}</select></div><div class="two">${F('tx','Tax rate (%)','tax',S.tax,{num:1})}${F('ds','Discount (%)','discount',S.discount,{num:1})}</div>`}
+else if(T==='payment')h+=F('p-t','Payment details','payment',S.payment,{area:1,rows:5});
+else if(T==='notes')h+=F('n-t','Notes and terms','notes',S.notes,{area:1,rows:5});
+else if(T==='signature')h+=F('s-t','Name under the line','sig',S.sig);
+else if(T==='image')h+=(S.imageSrc?`<div class="frow"><img src="${esc(S.imageSrc)}" alt=""><span>Image</span><button class="link" type="button" data-rm="image">Remove</button></div>`:dropHTML('imgFile','Drop an image or QR code'))+(S.imageSrc?'<input class="sr" type="file" id="imgFile" accept="image/png,image/jpeg,image/svg+xml">':'');
+else if(T==='footer')h+=F('f-l','Left text','footerL',S.footerL)+F('f-r','Right text','footerR',S.footerR);
+else h+=`<p class="ph">A simple rule. Drag it to add space between sections.</p>`;
+return h}
+function panelDoc(){const l=L();return`<h2 class="h">Document type</h2><div class="chips">${Object.keys(LABELS).map(k=>`<button class="chip2" type="button" data-type="${k}" aria-pressed="${k===S.type}">${k==='Custom'?'Custom…':k}</button>`).join('')}</div>`+F('t-t','Title shown on the page','titleText',ttlText())+`<p class="hint" style="margin-top:-4px">Labels follow the type: due date becomes “${esc(l.due)}”, client becomes “${esc(l.bill)}”, total becomes “${esc(l.total)}”.</p>`+F('t-n','Number','number',S.number)+`<div class="two">${F('t-i','Issued','issued',S.issued,{type:'date'})}${F('t-d',esc(l.due),'due',S.due,{type:'date'})}</div><div class="two"><div class="f"><label for="t-c">Currency</label><select id="t-c" data-bind="currency">${CUR.map(c=>`<option${c===S.currency?' selected':''}>${c}</option>`).join('')}</select></div>${F('t-x','Tax (%)','tax',S.tax,{num:1})}</div><div class="two"><button class="btn" type="button" id="blank">Start blank</button><button class="btn" type="button" id="reset">Load sample</button></div>`+panelHist()}
+function panelHist(){const hs=lsGet('billfold-history',[]);return`<h2 class="h" style="margin-top:22px">History</h2><button class="btn" type="button" id="h-save" style="width:100%;margin-bottom:10px">Save to history</button>`+(hs.length?hs.map(x=>`<div class="irow" data-h="${esc(x.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.snap.number)}</b><span>${moneyIn(totals(x.snap).total,x.snap.currency)}</span></div><div style="color:var(--muted);font-size:12px">${esc(x.snap.client.name||'No client')} · ${new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div><div class="nums"><button class="btn" type="button" data-h-open>Open</button><button class="btn" type="button" data-h-dup>Duplicate</button><button class="x" type="button" data-h-del aria-label="Delete ${esc(x.snap.number)} from history">×</button></div></div>`).join(''):'<p class="ph">Nothing saved yet. Documents are also saved here when you download the PDF.</p>')}
+const MAINS=['#0B2E26','#17181C','#4338CA','#2563EB','#0F766E','#1F7A4D','#B4411F','#D9380A'],HIS=['#C6F432','#FFFFFF','#FFE3D6','#FFD166','#8BE9FD'];
+function swatches(list,cur,key){const known=list.some(c=>c.toLowerCase()===cur.toLowerCase());return`<div class="sw">${list.map(c=>`<button type="button" data-sw="${key}" data-c="${c}" aria-pressed="${c.toLowerCase()===cur.toLowerCase()}" aria-label="${c}" style="background:${c}"></button>`).join('')}<input type="color" data-colorin="${key}" value="${cur}" aria-label="Custom colour"></div>`}
+function panelDesign(){const s=S.style,t=TPL.find(x=>x.id===s.tid);return`<h2 class="h">Template</h2><div class="frow" style="justify-content:space-between"><span>${esc(t?t.n:'Custom')}</span><button class="btn" type="button" id="openTpl">Browse templates</button></div><h2 class="h">Brand colour</h2>${swatches(MAINS,s.main,'main')}${s.v==='band'?`<h2 class="h">Highlight colour</h2>${swatches(HIS,s.hi,'hi')}`:''}<h2 class="h">Font family</h2><div class="fonts" role="radiogroup" aria-label="Font family">${FONTS.map(f=>`<button type="button" role="radio" aria-checked="${f.n===s.font}" data-font="${f.n}"><span class="aa" style="font-family:${f.c}">Aa</span><span class="nm" style="font-family:${f.c}">${f.n}</span><small>${f.k}</small></button>`).join('')}</div><div class="lab">Apply to</div><div class="seg"><button type="button" data-scope="all" aria-pressed="${s.scope==='all'}">Whole page</button><button type="button" data-scope="headings" aria-pressed="${s.scope==='headings'}">Headings only</button></div>`+CK('dk','Dark paper','style.dark',s.dark)}
+function renderPanel(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+$('#panel').innerHTML=tab==='block'?panelBlock():tab==='doc'?panelDoc():panelDesign()}
+const renderAll=()=>{renderPaper();renderPanel();save()};
+
+/* ---------- library ---------- */
+$('#lib').innerHTML=LIB.map(l=>`<button type="button" draggable="true" data-lib="${l.t}"><span class="k">${l.k}</span><span><b>${l.n}</b><small>${l.d}</small></span></button>`).join('');
+function addBlock(type,idx){const b={id:rid(),type};if(idx==null){const si=S.blocks.findIndex(x=>x.id===sel);idx=si>=0?si+1:S.blocks.length}S.blocks.splice(idx,0,b);sel=b.id;tab='block';renderAll()}
+$('#lib').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(b)addBlock(b.dataset.lib)});
+
+/* ---------- drag and drop ---------- */
+let drag=null,dropAt=null;
+const clearDrop=()=>{document.querySelectorAll('.drop-before,.drop-after').forEach(e=>e.classList.remove('drop-before','drop-after'))};
+document.addEventListener('dragstart',e=>{const t=e.target;if(!(t instanceof Element))return;
+const lib=t.closest('[data-lib]');if(lib){drag={kind:'new',type:lib.dataset.lib};e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain','new');return}
+const blk=t.closest('#paper .blk');if(blk){drag={kind:'move',id:blk.dataset.id};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','move');setTimeout(()=>blk.classList.add('dragging'),0)}});
+document.addEventListener('dragend',()=>{drag=null;dropAt=null;clearDrop();document.querySelectorAll('.dragging').forEach(e=>e.classList.remove('dragging'))});
+function pick(y){const els=[...document.querySelectorAll('#paper .blk')];if(!els.length)return null;for(const el of els){const r=el.getBoundingClientRect();if(y<r.top+r.height/2)return{el,after:false,id:el.dataset.id}}const el=els[els.length-1];return{el,after:true,id:el.dataset.id}}
+$('#canvas').addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();e.dataTransfer.dropEffect=drag.kind==='new'?'copy':'move';clearDrop();dropAt=pick(e.clientY);if(dropAt)dropAt.el.classList.add(dropAt.after?'drop-after':'drop-before')});
+$('#canvas').addEventListener('drop',e=>{if(!drag)return;e.preventDefault();let idx=0;if(dropAt){idx=S.blocks.findIndex(b=>b.id===dropAt.id)+(dropAt.after?1:0)}
+if(drag.kind==='new'){addBlock(drag.type,idx)}else{const from=S.blocks.findIndex(b=>b.id===drag.id);if(from>=0){const[m]=S.blocks.splice(from,1);if(from<idx)idx--;S.blocks.splice(idx,0,m);sel=m.id;renderAll()}}
+drag=null;dropAt=null;clearDrop()});
+
+/* ---------- paper interaction ---------- */
+$('#paper').addEventListener('click',e=>{const act=e.target.closest('[data-act]');const blk=e.target.closest('.blk');if(!blk)return;const id=blk.dataset.id;const i=S.blocks.findIndex(b=>b.id===id);
+if(act){const a=act.dataset.act;if(a==='up'&&i>0){[S.blocks[i-1],S.blocks[i]]=[S.blocks[i],S.blocks[i-1]]}else if(a==='down'&&i<S.blocks.length-1){[S.blocks[i+1],S.blocks[i]]=[S.blocks[i],S.blocks[i+1]]}else if(a==='dup'){const c={id:rid(),type:S.blocks[i].type};S.blocks.splice(i+1,0,c);sel=c.id}else if(a==='del'){S.blocks.splice(i,1);sel=null}renderAll();return}
+sel=id;tab='block';renderAll()});
+$('#canvas').addEventListener('click',e=>{if(e.target.id==='canvas'||e.target.id==='zoomwrap'){sel=null;renderAll()}});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel()});
+
+/* ---------- panel events ---------- */
+function setPath(o,p,v){const k=p.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k[k.length-1]]=v}
+document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLElement))return;
+if(el.dataset.bind){let v=el.value;if(el.dataset.num)v=parseFloat(v)||0;setPath(S,el.dataset.bind,v);if(el.dataset.bind==='logo.size'){const s=$('#logoSizeV');if(s)s.textContent=v}renderPaper();upTotal();save();return}
+if(el.dataset.f){const row=el.closest('[data-item]');const it=S.items.find(i=>i.id===row.dataset.item);if(it){it.qty=it.qty;it[el.dataset.f]=el.dataset.num?(el.value===''?'':parseFloat(el.value)||0):el.value}renderPaper();upTotal();save()}});
+function upTotal(){const t=$('#pTotal');if(t)t.textContent=money(totals().total)}
+document.addEventListener('change',e=>{const el=e.target;if(!(el instanceof HTMLElement))return;
+if(el.dataset.check){setPath(S,el.dataset.check,el.checked);renderPaper();save();return}
+if(el.dataset.colorin){S.style[el.dataset.colorin]=el.value;S.style.tid='custom';renderAll();return}
+if(el.id==='cl-pick'){const c=lsGet('billfold-clients',[]).find(x=>x.id===el.value);if(c){S.client={name:c.name,email:c.email,address:c.address};renderAll()}return}
+if(el.id==='logoFile'||el.id==='imgFile'){readImg(el.files[0],el.id==='logoFile'?'logo':'image')}});
+document.addEventListener('click',e=>{const t=e.target;if(!(t instanceof Element))return;
+let b;
+if(b=t.closest('[data-type]')){const k=b.dataset.type;const old=L().pre;S.type=k;S.titleText=LABELS[k].title;S.number=S.number.replace(/^[A-Za-z]+/,LABELS[k].pre);renderAll();return}
+if(b=t.closest('[data-sw]')){S.style[b.dataset.sw]=b.dataset.c;S.style.tid='custom';renderAll();return}
+if(b=t.closest('[data-font]')){S.style.font=b.dataset.font;renderAll();return}
+if(b=t.closest('[data-scope]')){S.style.scope=b.dataset.scope;renderAll();return}
+if(b=t.closest('[data-del-item]')){S.items=S.items.filter(i=>i.id!==b.dataset.delItem);if(!S.items.length)S.items.push({id:rid(),desc:'',sub:'',qty:1,rate:0});renderAll();return}
+if(t.closest('#addItem')){S.items.push({id:rid(),desc:'',sub:'',qty:1,rate:0});renderAll();return}
+if(b=t.closest('[data-rm]')){if(b.dataset.rm==='logo')S.logo.src='';else S.imageSrc='';renderAll();return}
+if(t.closest('#blank')){S.items=[{id:rid(),desc:'',sub:'',qty:1,rate:0}];S.client={name:'',email:'',address:''};S.company={name:'',email:'',address:''};S.payment='';S.notes='';S.sig='';S.footerL='';S.footerR='';renderAll();toast('Cleared. Fill in your details.');return}
+if(t.closest('#reset')){const keep=S.style;S=sample();S.style=keep;renderAll();return}
+if(t.closest('#btnConvert')){S.type='Invoice';S.titleText='Invoice';S.number=S.number.replace(/^[A-Za-z]+/,'INV');S.issued=iso(new Date());S.due=iso(new Date(Date.now()+14*864e5));renderAll();toast('Converted to an invoice. Check the dates.');return}
+if(t.closest('#cl-save')){if(!S.client.name.trim()){toast('Add a client name first.');return}const cl=lsGet('billfold-clients',[]);const i=cl.findIndex(c=>c.name.toLowerCase()===S.client.name.trim().toLowerCase());const rec={id:i>=0?cl[i].id:rid(),name:S.client.name.trim(),email:S.client.email,address:S.client.address};if(i>=0)cl[i]=rec;else cl.push(rec);if(lsSet('billfold-clients',cl)){renderPanel();toast('Client saved')}return}
+if(t.closest('#cl-del')){const cl=lsGet('billfold-clients',[]);const n=cl.filter(c=>c.name.toLowerCase()!==S.client.name.trim().toLowerCase());if(n.length===cl.length){toast('This client is not in your saved list.');return}lsSet('billfold-clients',n);renderPanel();toast('Removed from saved clients');return}
+if(t.closest('#h-save')){saveHistory(false);return}
+if(b=t.closest('[data-h-open],[data-h-dup],[data-h-del]')){const id=b.closest('[data-h]').dataset.h;const hs=lsGet('billfold-history',[]);const x=hs.find(y=>y.id===id);if(!x)return;
+if(b.hasAttribute('data-h-del')){lsSet('billfold-history',hs.filter(y=>y.id!==id));renderPanel();return}
+const snap=JSON.parse(JSON.stringify(x.snap));if(b.hasAttribute('data-h-dup')){snap.number=snap.number.replace(/(\d+)(?!.*\d)/,m=>String(+m+1).padStart(m.length,'0'));snap.issued=iso(new Date());snap.due=iso(new Date(Date.now()+14*864e5))}
+S=Object.assign(sample(),snap,{logo:Object.assign({},snap.logo,{src:S.logo.src,name:S.logo.name}),imageSrc:S.imageSrc});sel=null;renderAll();toast(b.hasAttribute('data-h-dup')?'Duplicated as '+S.number:'Opened '+S.number);return}
+if(t.closest('#openTpl')){openTpl()}});
+function saveHistory(silent){const snap=JSON.parse(JSON.stringify(S));snap.logo=Object.assign({},snap.logo,{src:'',name:''});snap.imageSrc='';let hs=lsGet('billfold-history',[]);const i=hs.findIndex(x=>x.snap.number===snap.number);const rec={id:i>=0?hs[i].id:rid(),at:Date.now(),snap};if(i>=0)hs[i]=rec;else hs.unshift(rec);hs=hs.slice(0,30);if(lsSet('billfold-history',hs)){if(tab==='doc')renderPanel();if(!silent)toast('Saved '+S.number+' to history')}}
+/* drop zones for files */
+document.addEventListener('dragover',e=>{const z=e.target instanceof Element&&e.target.closest('[data-dz]');if(z&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target instanceof Element&&e.target.closest('[data-dz]');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target instanceof Element&&e.target.closest('[data-dz]');if(z&&e.dataTransfer.files.length){e.preventDefault();z.classList.remove('over');readImg(e.dataTransfer.files[0],z.dataset.dz==='logoFile'?'logo':'image')}});
+function readImg(f,kind){if(!f)return;if(!/^image\/(png|jpeg|svg\+xml)$/.test(f.type)){toast('Use a PNG, JPG or SVG file.');return}if(f.size>2*1024*1024){toast('That file is over 2 MB. Try a smaller one.');return}
+const r=new FileReader();r.onload=()=>{if(kind==='logo'){S.logo.src=r.result;S.logo.name=f.name}else S.imageSrc=r.result;renderAll()};r.onerror=()=>toast('Could not read that file.');r.readAsDataURL(f)}
+
+/* ---------- templates ---------- */
+function thumb(t){const dark=!!t.dark,paper=dark?'#17181C':(t.paper||'#fff'),ink=dark?'#F1F1EE':'#17181C',b1=dark?'#3A3C44':'#D9D8D2',b2=dark?'#2A2B33':'#ECEBE6';
+const bar=(w,c)=>`<div style="height:5px;width:${w};background:${c};border-radius:3px"></div>`;
+const row=(a,c)=>`<div style="display:flex;justify-content:space-between;align-items:center;height:24px;border-bottom:1px solid ${b2}">${bar(a,b1)}${bar('16%',b1)}</div>`;
+let head='';const hf=fontCss(t.font);
+if(t.v==='band')head=`<div style="margin:-18px -16px 16px;padding:16px;background:${t.main};color:${fgOn(t.main)};display:flex;justify-content:space-between;align-items:center"><span style="font:700 17px ${hf}">Invoice</span><span style="width:20px;height:20px;border-radius:99px;background:${t.hi}"></span></div>`;
+else if(t.v==='big')head=`<div style="margin-bottom:16px;color:${ink}"><div style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;opacity:.7">Invoice · 0042</div><div style="font:700 30px ${hf};letter-spacing:-.04em;color:${t.main}">$7,645</div></div>`;
+else if(t.v==='center')head=`<div style="text-align:center;padding:4px 0 8px;margin-bottom:14px;border-top:1px solid ${ink};border-bottom:1px solid ${ink};color:${ink};font:700 20px ${hf}">Invoice</div>`;
+else head=`<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:2px solid ${ink};margin-bottom:14px"><span style="font:700 17px ${hf};color:${t.main}">Invoice</span><span style="width:20px;height:20px;border-radius:5px;background:${t.main}"></span></div>`;
+return`<div class="th" aria-hidden="true" style="background:${paper};${t.frame?`border:3px solid ${t.main};`:''}">${t.strip?`<div style="position:absolute;left:0;top:0;bottom:0;width:18%;background:${t.main}"></div>`:''}<div style="padding:18px 16px 18px ${t.strip?'26%':'16px'}">${head}<div style="display:flex;gap:10px;margin-bottom:14px"><div style="flex:1;display:flex;flex-direction:column;gap:5px">${bar('50%',b1)}${bar('80%',b2)}</div><div style="flex:1;display:flex;flex-direction:column;gap:5px">${bar('40%',b1)}${bar('70%',b2)}</div></div><div style="border-top:1px solid ${b1}">${row('55%')}${row('45%')}${row('60%')}</div><div style="display:flex;justify-content:flex-end;margin-top:14px"><span style="padding:6px 12px;border-radius:6px;background:${t.v==='band'?t.hi:t.main};color:${fgOn(t.v==='band'?t.hi:t.main)};font:700 11px Inter,sans-serif">$7,645.00</span></div></div>${t.b?`<span class="bd">${t.b}</span>`:''}</div>`}
+$('#tplGrid').innerHTML=TPL.map(t=>`<div class="tc">${thumb(t)}<div class="mt"><div><b>${t.n}</b><small>${t.t}</small></div><button class="btn" type="button" data-use="${t.id}" aria-label="Use ${t.n} template">Use</button></div></div>`).join('');
+$('#tplGrid').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(!b)return;const t=TPL.find(x=>x.id===b.dataset.use);S.style=tplStyle(t);$('#dlgTpl').close();renderAll();toast('Applied '+t.n)});
+function openTpl(){$('#dlgTpl').showModal()}
+$('#btnTpl').onclick=openTpl;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* ---------- PDF ---------- */
+let DL;async function getDL(){if(DL!==undefined)return DL;try{DL=(window.claude&&window.claude.use)?await window.claude.use('downloads'):null}catch(e){DL=null}return DL}
+let busy=false;
+async function makePdf(){
+if(!window.html2canvas||!window.jspdf)throw new Error('PDF tools did not load. Check your connection and try again.');
+await Promise.all([document.fonts.load('700 20px '+JSON.stringify(S.style.font)),document.fonts.load('400 13px Inter'),document.fonts.ready]);
+const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:794px;pointer-events:none';
+const el=document.createElement('div');const a=paperAttrs(true);el.className=a.cls;el.setAttribute('style',a.style);el.innerHTML=paperHTML(true);host.appendChild(el);document.body.appendChild(host);
+let canvas,lines=[];try{canvas=await window.html2canvas(el,{scale:2,backgroundColor:colors().paper,useCORS:true,logging:false});lines=collectLines(el)}finally{host.remove()}
+const{jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+const ph=Math.floor(canvas.width*H/W);const[r,g,b]=hex2(colors().paper);let y=0,page=0;
+while(y<canvas.height){const sh=Math.min(ph,canvas.height-y);const c=document.createElement('canvas');c.width=canvas.width;c.height=sh;c.getContext('2d').drawImage(canvas,0,y,canvas.width,sh,0,0,canvas.width,sh);
+if(page)doc.addPage();doc.setFillColor(r,g,b);doc.rect(0,0,W,H,'F');doc.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,W,sh*W/canvas.width);y+=sh;page++}
+const k=W/794;
+lines.forEach(w=>{const pg=Math.min(page-1,Math.floor(w.y/1123));doc.setPage(pg+1);const s=w.s.replace(/\u2212/g,'-').replace(/\u00b7/g,'-').replace(/[^\x20-\x7E\u00A0-\u00FF]/g,'?');try{doc.setFontSize(Math.max(4,w.h*k*.8));const w0=doc.getTextWidth(s);const want=(w.x2-w.x)*k;if(w0>0)doc.setFontSize(Math.max(3,Math.min(60,doc.getFontSize()*want/w0)));doc.text(s,w.x*k,(w.y-pg*1123+w.h*.78)*k,{renderingMode:'invisible'})}catch(e){}});
+return doc}
+function collectLines(root){const base=root.getBoundingClientRect();const out=[];const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+while((n=tw.nextNode())){const t=n.nodeValue;if(!t.trim())continue;const re=/\S+/g;let m,cur=null;
+while((m=re.exec(t))){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const b=r.getBoundingClientRect();if(!b.width)continue;const x=b.left-base.left,y=b.top-base.top;
+if(cur&&Math.abs(cur.y-y)<3&&x-cur.x2<14){cur.s+=' '+m[0];cur.x2=x+b.width}else{if(cur)out.push(cur);cur={s:m[0],x:x,y:y,x2:x+b.width,h:b.height}}}
+if(cur)out.push(cur)}
+return out}
+async function downloadPdf(btn){if(busy)return;busy=true;const old=btn.textContent;btn.textContent='Preparing…';btn.setAttribute('aria-disabled','true');
+try{const dl=await getDL();const doc=await makePdf();const name=(S.number||'document').replace(/[^\w.-]+/g,'_')+'.pdf';
+if(!dl){doc.save(name)}else{try{await dl.save({filename:name,data:doc.output('blob')})}catch(e1){if(e1&&/cancel|declin|denied|abort/i.test(String(e1.code||e1.message||'')))throw e1;await dl.save({filename:name,data:new Uint8Array(doc.output('arraybuffer'))})}}
+toast('PDF ready: '+name);saveHistory(true)}
+catch(e){toast(/cancel|declin|denied|abort/i.test(String(e&&(e.code||e.message)))?'Download cancelled.':(e&&e.message)||'Could not create the PDF.')}
+finally{busy=false;btn.textContent=old;btn.removeAttribute('aria-disabled')}}
+$('#btnPdf').onclick=e=>downloadPdf(e.currentTarget);$('#sPdf').onclick=e=>downloadPdf(e.currentTarget);
+
+/* ---------- send dialog ---------- */
+const E={to:[],cc:[],bcc:[]};const EM=/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+const getContacts=()=>{try{return JSON.parse(localStorage.getItem('billfold-contacts')||'{}')}catch(e){return{}}};
+function renderChips(k){const box=$('#rc-'+k),inp=box.querySelector('input');box.querySelectorAll('.rc').forEach(n=>n.remove());
+E[k].forEach((a,i)=>{const s=document.createElement('span');s.className='rc'+(EM.test(a)?'':' bad');s.appendChild(document.createTextNode(a+(EM.test(a)?'':' (not an email)')));const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+a);x.onclick=()=>{E[k].splice(i,1);renderChips(k);mail()};s.appendChild(x);box.insertBefore(s,inp)})}
+function addAddr(k,v){v.split(/[,;\s]+/).map(s=>s.trim()).filter(Boolean).forEach(a=>{if(!E[k].includes(a))E[k].push(a)});renderChips(k);mail()}
+document.querySelectorAll('[data-rc]').forEach(inp=>{const k=inp.dataset.rc;
+inp.addEventListener('keydown',e=>{if(['Enter',',',';'].includes(e.key)&&inp.value.trim()){e.preventDefault();addAddr(k,inp.value);inp.value=''}else if(e.key==='Backspace'&&!inp.value&&E[k].length){E[k].pop();renderChips(k);mail()}});
+inp.addEventListener('blur',()=>{if(inp.value.trim()){addAddr(k,inp.value);inp.value=''}})});
+function allCc(){const c=E.cc.slice();if($('#sCopy').checked&&S.company.email&&!c.includes(S.company.email))c.push(S.company.email);return c}
+function mail(){const ok=E.to.length&&[...E.to,...E.cc,...E.bcc].every(a=>EM.test(a));const a=$('#sMail');
+if(!ok){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.style.opacity='.5';return}
+const q=[];const cc=allCc();if(cc.length)q.push('cc='+encodeURIComponent(cc.join(',')));if(E.bcc.length)q.push('bcc='+encodeURIComponent(E.bcc.join(',')));q.push('subject='+encodeURIComponent($('#sSubj').value));q.push('body='+encodeURIComponent($('#sMsg').value));
+a.href='mailto:'+E.to.map(encodeURIComponent).join(',')+'?'+q.join('&');a.removeAttribute('aria-disabled');a.style.opacity=''}
+$('#sSubj').addEventListener('input',mail);$('#sMsg').addEventListener('input',mail);$('#sCopy').addEventListener('change',mail);
+$('#sMail').addEventListener('click',e=>{if(!E.to.length){e.preventDefault();toast('Add at least one recipient.');return}if($('#sMail').getAttribute('aria-disabled')){e.preventDefault();toast('Fix the highlighted addresses first.');return}
+if($('#sRem').checked){try{const c=getContacts();c[S.client.name||'_']={cc:E.cc,bcc:E.bcc};localStorage.setItem('billfold-contacts',JSON.stringify(c))}catch(x){}}
+toast('If your email app did not open, use Copy email text.')});
+$('#addBcc').onclick=()=>{$('#bccRow').hidden=false;$('#addBcc').hidden=true;$('#in-bcc').focus()};
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy was blocked. Select the text and copy it yourself.')}}
+$('#sCopyTxt').onclick=()=>copy('Subject: '+$('#sSubj').value+'\n\n'+$('#sMsg').value,'Email text copied');
+$('#sCopyAddr').onclick=()=>{const l=[];if(E.to.length)l.push('To: '+E.to.join(', '));const cc=allCc();if(cc.length)l.push('Cc: '+cc.join(', '));if(E.bcc.length)l.push('Bcc: '+E.bcc.join(', '));copy(l.join('\n'),'Addresses copied')};
+$('#btnSend').onclick=()=>{const l=L(),T=totals();$('#sTitle').textContent='Send '+l.title.toLowerCase()+' '+S.number;$('#sSub').textContent=money(T.total)+' · '+l.due.toLowerCase()+' '+fmtDate(S.due);
+const saved=getContacts()[S.client.name||'_'];E.to=S.client.email?[S.client.email]:[];E.cc=saved?saved.cc.slice():[];E.bcc=saved?saved.bcc.slice():[];
+['to','cc','bcc'].forEach(renderChips);$('#bccRow').hidden=!E.bcc.length;$('#addBcc').hidden=!!E.bcc.length;
+$('#sSubj').value=`${l.title} ${S.number} from ${S.company.name||'us'}`;
+$('#sMsg').value=`Hi ${S.client.name||'there'},\n\nPlease find ${l.title.toLowerCase()} ${S.number} attached, totalling ${money(T.total)} (${l.due.toLowerCase()} ${fmtDate(S.due)}).\n\nThanks,\n${S.company.name||''}`;
+$('#sAtt').textContent=''+(S.number||'document')+'.pdf (download it, then attach)';$('#sRem').checked=!!saved;mail();$('#dlgSend').showModal()};
+
+/* ---------- boot ---------- */
+renderAll();
+})();
+</script>
+</body>
+</html>
