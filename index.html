@@ -113,13 +113,14 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--on
 @media(max-width:1100px){html,body{height:auto}#app{height:auto}.main{flex-wrap:wrap}.left,.right{width:100%}#canvas{flex:1 1 100%;order:-1;overflow:visible}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ---------- the paper (A4 at 96 dpi) ---------- */
-.paper{--main:#0B2E26;--hi:#C6F432;--ink:#14161A;--muted:#5B6168;--line:#E2E1DC;--paper:#fff;--hf:'Space Grotesk',sans-serif;--bf:Inter,sans-serif;width:794px;min-height:1123px;background:var(--paper);color:var(--ink);font-family:var(--bf);font-size:13px;line-height:1.5;position:relative;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.paper{--main:#0B2E26;--hi:#C6F432;--ink:#14161A;--muted:#5B6168;--line:#E2E1DC;--paper:#fff;--hf:'Space Grotesk',sans-serif;--bf:Inter,sans-serif;width:794px;min-height:1123px;background:var(--paper);color:var(--ink);font-family:var(--bf);font-size:calc(var(--fs,13)*1px);line-height:1.5;position:relative;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .paper.ex{box-shadow:none}
 .paper.frame{border:8px solid var(--main)}
 .paper.strip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:15%;background:var(--main)}
 .paper.strip .blk{padding-left:calc(15% + 40px)}
+.sp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.sp3 button{height:40px;border:1px solid var(--line);border-radius:10px;background:transparent;font-weight:600;font-size:13px}.sp3 button[aria-pressed=true]{background:var(--text);color:#111;border-color:var(--text)}
 .paper .hf{font-family:var(--hf)}
-.blk{position:relative;padding:14px 56px;flex:none}
+.blk{position:relative;padding:var(--py,14px) var(--px,56px);flex:none}
 .blk.flush{padding:0}
 .blk.footer{margin-top:auto}
 .paper:not(.ex) .blk:hover{outline:1px dashed #8A9099;outline-offset:-2px}
@@ -131,7 +132,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--on
 .tbar{position:absolute;right:10px;top:-38px;z-index:7;display:flex;gap:2px;padding:3px;background:#0E0F12;border-radius:9px}
 .tbar button{width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:14px}
 .tbar button:hover{background:#2A2B33}
-.band{padding:44px 56px 36px;display:flex;flex-direction:column;gap:52px}
+.band{padding:44px var(--px,56px) 36px;display:flex;flex-direction:column;gap:52px}
 .band .r1,.band .r2{display:flex;justify-content:space-between;align-items:center;gap:20px}
 .ttl{margin:0;font-family:var(--hf);font-weight:700;letter-spacing:-.05em;line-height:.92}
 .chip{padding:14px 20px;border-radius:14px;text-align:right;display:flex;flex-direction:column;gap:2px;flex:none}
@@ -148,8 +149,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--on
 .hb .amt{font-family:var(--hf);font-size:72px;font-weight:700;letter-spacing:-.05em;line-height:1.05;color:var(--main)}
 .hc{text-align:center}
 .hc .ttl{font-size:46px;letter-spacing:-.01em;padding:10px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:16px;color:var(--ink)}
-.hs{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 56px 6px}.hs .ttl{color:var(--main);margin:0;letter-spacing:-.02em}
-.paper.slate .blk.header{padding:36px 0 0}.paper.slate .meta{padding:22px 56px 4px}
+.hs{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px var(--px,56px) 6px}.hs .ttl{color:var(--main);margin:0;letter-spacing:-.02em}
+.paper.slate .blk.header{padding:36px 0 0}.paper.slate .meta{padding:22px var(--px,56px) 4px}
 .paper.slate .lbl{text-transform:uppercase;font-size:10px;letter-spacing:.04em;color:var(--main);font-weight:700}
 .paper.slate .blk.items,.paper.slate .blk.totals,.paper.slate .blk.notes{background:#F1F3F5}
 .paper.slate .blk.items{margin-top:28px;padding-top:30px}
@@ -158,18 +159,18 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--on
 .paper.slate .tot div span:first-child{text-transform:uppercase;font-size:11px;letter-spacing:.04em;font-weight:700;color:var(--main)!important}
 .lbl{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600}
 .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:12px;line-height:1.6}
-.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl{width:100%;border-collapse:collapse;font-size:inherit}
 .tbl th{font-size:11px;color:var(--muted);text-align:left;font-weight:600;padding:0 0 8px}
 .tbl td{padding:13px 0;border-top:1px solid var(--line);vertical-align:top}
 .tbl .r{text-align:right}.tbl td small{display:block;color:var(--muted);font-size:12px}
-.tot{margin-left:auto;width:270px;font-size:13px}
+.tot{margin-left:auto;width:270px;font-size:inherit}
 .tot div{display:flex;justify-content:space-between;padding:4px 0}
 .tot .gt{margin-top:8px;padding-top:12px;border-top:2px solid var(--ink);align-items:baseline;font-weight:700}
 .tot .gt span:last-child{font-family:var(--hf);font-size:24px;letter-spacing:-.02em;color:var(--main)}
 .pre{font-size:12px;line-height:1.65;white-space:pre-wrap}
 .sigl{margin-top:34px;width:220px;border-top:1px solid var(--ink);padding-top:6px;font-size:12px}
 .ftr{display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted);padding-top:12px;border-top:1px solid var(--line)}
-.empty{padding:80px 56px;text-align:center;color:var(--muted)}
+.empty{padding:80px var(--px,56px);text-align:center;color:var(--muted)}
 .imgph{border:1.5px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--muted);font-size:12px}
 </style>
 </head>
@@ -284,7 +285,7 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 function sample(){
 const d=new Date(),d2=new Date(Date.now()+14*864e5);
 return{type:'Invoice',titleText:'Invoice',number:'INV-0042',issued:iso(d),due:iso(d2),currency:'USD',tax:10,discount:0,
-po:'',lab:{},company:{name:'Your company',email:'hello@yourcompany.com',address:'[Address line]\n[City, Country]'},
+po:'',lab:{},space:{px:56,py:14,fs:13},company:{name:'Your company',email:'hello@yourcompany.com',address:'[Address line]\n[City, Country]'},
 client:{name:'Harbor & Pine Co.',email:'accounts@harborpine.example',address:'12 Market Street'},
 items:[{id:rid(),desc:'Brand identity design',sub:'Logo, palette, guidelines',qty:1,rate:2400},{id:rid(),desc:'Website design',sub:'Five pages, responsive',qty:1,rate:3200},{id:rid(),desc:'Monthly support retainer',sub:'Dec to Feb',qty:3,rate:450}],
 cols:{qty:true,rate:true},
@@ -300,6 +301,8 @@ let st=null;const save=()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage
 
 /* ---------- helpers ---------- */
 const L=()=>LABELS[S.type]||LABELS.Invoice;
+const SP=()=>Object.assign({px:56,py:14,fs:13},S.space||{});
+const SPRE={Compact:{px:40,py:6,fs:12},Comfortable:{px:56,py:14,fs:13},Roomy:{px:72,py:24,fs:14}};
 const LB=(k,d)=>((S.lab&&S.lab[k])||d);
 const HEADS=[['number','Number','Invoice number'],['issued','Issued date','Date of issue'],['due','Due date',null],['bill','Billed to',null],['from','From','From'],['po','Purchase order','Purchase order'],['desc','Description column','Description'],['qty','Quantity column','Qty'],['rate','Rate column','Rate'],['amount','Amount column','Amount'],['sub','Subtotal','Subtotal'],['disc','Discount','Discount'],['tax','Tax','Tax'],['total','Total',null],['pay','Payment block','Payment details'],['notes','Notes block','Notes & terms']];
 const headDef=k=>{const l=L();return k==='due'?l.due:k==='bill'?l.bill:k==='total'?l.total:HEADS.find(h=>h[0]===k)[2]};
@@ -315,7 +318,7 @@ const fgOn=h=>lum(h)>.4?'#14161A':'#FFFFFF';
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
 const colors=()=>{const s=S.style;return s.dark?{paper:'#17181C',ink:'#F1F1EE',muted:'#A3A4AB',line:'#33353D'}:{paper:s.paperBg||'#FFFFFF',ink:'#14161A',muted:'#5B6168',line:'#E2E1DC'}};
 function paperAttrs(ex){const s=S.style,c=colors();const hf=fontCss(s.font),bf=s.scope==='all'?hf:'Inter,sans-serif';
-return{cls:'paper'+(s.frame?' frame':'')+(s.strip?' strip':'')+(s.v==='slate'?' slate':'')+(ex?' ex':''),style:`--main:${s.main};--hi:${s.hi};--ink:${c.ink};--muted:${c.muted};--line:${c.line};--paper:${c.paper};--hf:${hf};--bf:${bf}`}}
+return{cls:'paper'+(s.frame?' frame':'')+(s.strip?' strip':'')+(s.v==='slate'?' slate':'')+(ex?' ex':''),style:`--main:${s.main};--hi:${s.hi};--ink:${c.ink};--muted:${c.muted};--line:${c.line};--paper:${c.paper};--hf:${hf};--bf:${bf};--px:${SP().px}px;--py:${SP().py}px;--fs:${SP().fs}`}}
 
 /* ---------- block renderers ---------- */
 function brand(color){const g=S.logo,size=g.size;let mark='';
@@ -343,7 +346,8 @@ footer(){return`<div class="ftr"><span>${esc(S.footerL)}</span><span>${esc(S.foo
 const NAME=Object.fromEntries(LIB.map(l=>[l.t,l.n]));
 function blockHTML(b,ex){const isSel=!ex&&b.id===sel;const flush=b.type==='header'&&S.style.v==='band';
 const tb=isSel?`<div class="tag">${esc(NAME[b.type])}</div><div class="tbar" role="toolbar" aria-label="Block actions"><button type="button" data-act="up" aria-label="Move up">↑</button><button type="button" data-act="down" aria-label="Move down">↓</button><button type="button" data-act="dup" aria-label="Duplicate block">⧉</button><button type="button" data-act="del" aria-label="Delete block">×</button></div>`:'';
-return`<div class="blk ${b.type}${flush?' flush':''}${isSel?' sel':''}" data-id="${b.id}"${ex?'':' draggable="true"'}>${tb}${BLK[b.type]()}</div>`}
+const gp=(+b.gap||0)||(+b.gapb||0)?` style="margin-top:${+b.gap||0}px;margin-bottom:${+b.gapb||0}px"`:'';
+return`<div class="blk ${b.type}${flush?' flush':''}${isSel?' sel':''}" data-id="${b.id}"${gp}${ex?'':' draggable="true"'}>${tb}${BLK[b.type]()}</div>`}
 function paperHTML(ex){return S.blocks.length?S.blocks.map(b=>blockHTML(b,ex)).join(''):`<div class="empty">Drag blocks here to build your document.</div>`}
 function renderPaper(){const a=paperAttrs(false),p=$('#paper');p.className=a.cls;p.setAttribute('style',a.style);p.innerHTML=paperHTML(false);
 $('#btnConvert').hidden=!(S.type==='Estimate'||S.type==='Quote');$('#docName').textContent=S.number;$('#docType').textContent=S.type;document.title='Billfold · '+S.number;fit()}
@@ -370,12 +374,14 @@ else if(T==='signature')h+=F('s-t','Name under the line','sig',S.sig);
 else if(T==='image')h+=(S.imageSrc?`<div class="frow"><img src="${esc(S.imageSrc)}" alt=""><span>Image</span><button class="link" type="button" data-rm="image">Remove</button></div>`:dropHTML('imgFile','Drop an image or QR code'))+(S.imageSrc?'<input class="sr" type="file" id="imgFile" accept="image/png,image/jpeg,image/svg+xml">':'');
 else if(T==='footer')h+=F('f-l','Left text','footerL',S.footerL)+F('f-r','Right text','footerR',S.footerR);
 else h+=`<p class="ph">A simple rule. Drag it to add space between sections.</p>`;
+h+=`<h2 class="h" style="margin-top:22px">Spacing</h2><div class="f"><label for="bg-a">Space above: <span id="bg-av">${+b.gap||0}</span> px</label><input type="range" id="bg-a" min="0" max="120" step="4" value="${+b.gap||0}" data-bgap="gap" style="min-height:0;padding:0;accent-color:#C6F432"></div><div class="f"><label for="bg-b">Space below: <span id="bg-bv">${+b.gapb||0}</span> px</label><input type="range" id="bg-b" min="0" max="120" step="4" value="${+b.gapb||0}" data-bgap="gapb" style="min-height:0;padding:0;accent-color:#C6F432"></div>`;
 return h}
 function panelDoc(){const l=L();return`<h2 class="h">Document type</h2><div class="chips">${Object.keys(LABELS).map(k=>`<button class="chip2" type="button" data-type="${k}" aria-pressed="${k===S.type}">${k==='Custom'?'Custom…':k}</button>`).join('')}</div>`+F('t-t','Title shown on the page','titleText',ttlText())+`<p class="hint" style="margin-top:-4px">Labels follow the type: due date becomes “${esc(l.due)}”, client becomes “${esc(l.bill)}”, total becomes “${esc(l.total)}”.</p>`+F('t-n','Number','number',S.number)+`<div class="two">${F('t-i','Issued','issued',S.issued,{type:'date'})}${F('t-d',esc(l.due),'due',S.due,{type:'date'})}</div><div class="two"><div class="f"><label for="t-c">Currency</label><select id="t-c" data-bind="currency">${CUR.map(c=>`<option${c===S.currency?' selected':''}>${c}</option>`).join('')}</select></div>${F('t-x','Tax (%)','tax',S.tax,{num:1})}</div><div class="two"><button class="btn" type="button" id="blank">Start blank</button><button class="btn" type="button" id="reset">Load sample</button></div>`+`<h2 class="h" style="margin-top:22px">Headings</h2><p class="hint">Rename any heading on the page. Leave a box empty to use the default.</p>`+HEADS.map(h=>`<div class="f"><label for="lb-${h[0]}">${h[1]}</label><input id="lb-${h[0]}" data-lab="${h[0]}" value="${esc((S.lab&&S.lab[h[0]])||'')}" placeholder="${esc(headDef(h[0]))}"></div>`).join('')+panelHist()}
 function panelHist(){const hs=lsGet('billfold-history',[]);return`<h2 class="h" style="margin-top:22px">History</h2><button class="btn" type="button" id="h-save" style="width:100%;margin-bottom:10px">Save to history</button>`+(hs.length?hs.map(x=>`<div class="irow" data-h="${esc(x.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.snap.number)}</b><span>${moneyIn(totals(x.snap).total,x.snap.currency)}</span></div><div style="color:var(--muted);font-size:12px">${esc(x.snap.client.name||'No client')} · ${new Date(x.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div><div class="nums"><button class="btn" type="button" data-h-open>Open</button><button class="btn" type="button" data-h-dup>Duplicate</button><button class="x" type="button" data-h-del aria-label="Delete ${esc(x.snap.number)} from history">×</button></div></div>`).join(''):'<p class="ph">Nothing saved yet. Documents are also saved here when you download the PDF.</p>')}
 const MAINS=['#0B2E26','#17181C','#4338CA','#2563EB','#0F766E','#1F7A4D','#B4411F','#D9380A'],HIS=['#C6F432','#FFFFFF','#FFE3D6','#FFD166','#8BE9FD'];
 function swatches(list,cur,key){const known=list.some(c=>c.toLowerCase()===cur.toLowerCase());return`<div class="sw">${list.map(c=>`<button type="button" data-sw="${key}" data-c="${c}" aria-pressed="${c.toLowerCase()===cur.toLowerCase()}" aria-label="${c}" style="background:${c}"></button>`).join('')}<input type="color" data-colorin="${key}" value="${cur}" aria-label="Custom colour"></div>`}
-function panelDesign(){const s=S.style,t=TPL.find(x=>x.id===s.tid);return`<h2 class="h">Template</h2><div class="frow" style="justify-content:space-between"><span>${esc(t?t.n:'Custom')}</span><button class="btn" type="button" id="openTpl">Browse templates</button></div><h2 class="h">Brand colour</h2>${swatches(MAINS,s.main,'main')}${s.v==='band'?`<h2 class="h">Highlight colour</h2>${swatches(HIS,s.hi,'hi')}`:''}<h2 class="h">Font family</h2><div class="fonts" role="radiogroup" aria-label="Font family">${FONTS.map(f=>`<button type="button" role="radio" aria-checked="${f.n===s.font}" data-font="${f.n}"><span class="aa" style="font-family:${f.c}">Aa</span><span class="nm" style="font-family:${f.c}">${f.n}</span><small>${f.k}</small></button>`).join('')}</div><div class="lab">Apply to</div><div class="seg"><button type="button" data-scope="all" aria-pressed="${s.scope==='all'}">Whole page</button><button type="button" data-scope="headings" aria-pressed="${s.scope==='headings'}">Headings only</button></div>`+CK('dk','Dark paper','style.dark',s.dark)}
+function spacingUI(){const q=SP();const cur=Object.keys(SPRE).find(k=>SPRE[k].px===q.px&&SPRE[k].py===q.py&&SPRE[k].fs===q.fs);const sl=(id,k,l,min,max,st)=>`<div class="f"><label for="${id}">${l}: <span id="${id}v">${q[k]}</span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${q[k]}" data-sp="${k}" style="min-height:0;padding:0;accent-color:#C6F432"></div>`;return`<div class="sp3">${Object.keys(SPRE).map(k=>`<button type="button" data-sprev="${k}" aria-pressed="${k===cur}">${k}</button>`).join('')}</div>`+sl('sp-px','px','Page margins (px)',16,100,2)+sl('sp-py','py','Space between sections (px)',0,48,2)+sl('sp-fs','fs','Text size (px)',10,17,1)+`<p class="hint">Tip: select any block on the page to add extra space above or below just that block.</p>`}
+function panelDesign(){const s=S.style,t=TPL.find(x=>x.id===s.tid);return`<h2 class="h">Template</h2><div class="frow" style="justify-content:space-between"><span>${esc(t?t.n:'Custom')}</span><button class="btn" type="button" id="openTpl">Browse templates</button></div><h2 class="h">Brand colour</h2>${swatches(MAINS,s.main,'main')}${s.v==='band'?`<h2 class="h">Highlight colour</h2>${swatches(HIS,s.hi,'hi')}`:''}<h2 class="h">Spacing</h2>${spacingUI()}<h2 class="h">Font family</h2><div class="fonts" role="radiogroup" aria-label="Font family">${FONTS.map(f=>`<button type="button" role="radio" aria-checked="${f.n===s.font}" data-font="${f.n}"><span class="aa" style="font-family:${f.c}">Aa</span><span class="nm" style="font-family:${f.c}">${f.n}</span><small>${f.k}</small></button>`).join('')}</div><div class="lab">Apply to</div><div class="seg"><button type="button" data-scope="all" aria-pressed="${s.scope==='all'}">Whole page</button><button type="button" data-scope="headings" aria-pressed="${s.scope==='headings'}">Headings only</button></div>`+CK('dk','Dark paper','style.dark',s.dark)}
 function renderPanel(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
 $('#panel').innerHTML=tab==='block'?panelBlock():tab==='doc'?panelDoc():panelDesign()}
 const renderAll=()=>{renderPaper();renderPanel();save()};
@@ -408,6 +414,8 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 /* ---------- panel events ---------- */
 function setPath(o,p,v){const k=p.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k[k.length-1]]=v}
 document.addEventListener('input',e=>{const el=e.target;if(!(el instanceof HTMLElement))return;
+if(el.dataset.sp){if(!S.space)S.space={};S.space[el.dataset.sp]=+el.value;const v=$('#'+el.id+'v');if(v)v.textContent=el.value;renderPaper();save();return}
+if(el.dataset.bgap){const b=S.blocks.find(x=>x.id===sel);if(b){b[el.dataset.bgap]=+el.value;const v=$('#'+(el.dataset.bgap==='gap'?'bg-av':'bg-bv'));if(v)v.textContent=el.value;renderPaper()}save();return}
 if(el.dataset.lab){if(!S.lab)S.lab={};S.lab[el.dataset.lab]=el.value;renderPaper();save();return}
 if(el.dataset.bind){let v=el.value;if(el.dataset.num)v=parseFloat(v)||0;setPath(S,el.dataset.bind,v);if(el.dataset.bind==='logo.size'){const s=$('#logoSizeV');if(s)s.textContent=v}renderPaper();upTotal();save();return}
 if(el.dataset.f){const row=el.closest('[data-item]');const it=S.items.find(i=>i.id===row.dataset.item);if(it){it.qty=it.qty;it[el.dataset.f]=el.dataset.num?(el.value===''?'':parseFloat(el.value)||0):el.value}renderPaper();upTotal();save()}});
@@ -421,6 +429,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!(t instanceof Element
 let b;
 if(b=t.closest('[data-type]')){const k=b.dataset.type;const old=L().pre;S.type=k;S.titleText=LABELS[k].title;S.number=S.number.replace(/^[A-Za-z]+/,LABELS[k].pre);renderAll();return}
 if(b=t.closest('[data-sw]')){S.style[b.dataset.sw]=b.dataset.c;S.style.tid='custom';renderAll();return}
+if(b=t.closest('[data-sprev]')){S.space=Object.assign({},SPRE[b.dataset.sprev]);renderAll();return}
 if(b=t.closest('[data-font]')){S.style.font=b.dataset.font;renderAll();return}
 if(b=t.closest('[data-scope]')){S.style.scope=b.dataset.scope;renderAll();return}
 if(b=t.closest('[data-del-item]')){S.items=S.items.filter(i=>i.id!==b.dataset.delItem);if(!S.items.length)S.items.push({id:rid(),desc:'',sub:'',qty:1,rate:0});renderAll();return}
