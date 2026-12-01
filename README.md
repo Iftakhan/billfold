@@ -28,6 +28,7 @@ Billfold is a browser-based document builder for freelancers and small teams. Dr
 - **13 templates.** Classic, Modern Indigo, Minimal Mono, Swiss Grid, Freelancer, Agency, Studio Serif, Consultant, Bold Lime, Sunset, Eco Green, Slate Statement and Midnight.
 - **Full spacing controls.** Compact, Comfortable and Roomy presets, plus separate sliders for page margins (top and bottom), the gap between sections, padding inside sections, text size and line spacing. Any single block can have its own margin and padding too.
 - **Wages invoices.** A Wages document type and a ready-made internal wages example (one department billing its parent company), with one line per employee and multi-line details.
+- **One-page PDFs.** Documents that run slightly over an A4 page are scaled to fit on one page (you can switch this off in the Document tab).
 - **Rename any heading, right on the page.** Click Billed to, From, Due, column names, Subtotal, Total, the title and more, then type. The Document tab lists them all too.
 - **Fonts and colours.** Eight font families, brand and highlight colours, and a switch to apply the font to the whole page or headings only.
 - **Logo upload.** Drag in a PNG, JPG or SVG (up to 2 MB), set its size, and show or hide the company name beside it.
