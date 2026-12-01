@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://USERNAME.github.io/billfold/"><b>Live demo</b></a> ·
+  <a href="https://Iftakhan.github.io/billfold/"><b>Live demo</b></a> ·
   <a href="#features">Features</a> ·
   <a href="#run-it-locally">Run locally</a> ·
   <a href="#roadmap">Roadmap</a>
@@ -41,7 +41,7 @@ Everything is stored in your browser's local storage: your draft, saved clients 
 No install needed.
 
 ```bash
-git clone https://github.com/USERNAME/billfold.git
+git clone https://github.com/Iftakhan/billfold.git
 cd billfold
 # open index.html in your browser, or serve the folder:
 python3 -m http.server 8000
