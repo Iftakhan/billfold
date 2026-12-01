@@ -327,7 +327,7 @@ return{cls:'paper'+(s.frame?' frame':'')+(s.strip?' strip':'')+(s.v==='slate'?' 
 /* ---------- block renderers ---------- */
 function brand(color){const g=S.logo,size=g.size;let mark='';
 if(g.src)mark=`<img src="${esc(g.src)}" alt="" style="height:${size}px;max-width:200px;object-fit:contain">`;
-else mark=`<div class="mono" style="width:${size}px;height:${size}px;background:${S.style.v==='band'?S.style.hi:S.style.main};color:${fgOn(S.style.v==='band'?S.style.hi:S.style.main)}">${esc((S.company.name||'Y').trim().charAt(0).toUpperCase())}</div>`;
+else mark=`<div class="mono" style="width:${size}px;height:${size}px;background:${S.style.v==='band'?S.style.hi:S.style.main};color:${fgOn(S.style.v==='band'?S.style.hi:S.style.main)}">${esc(((S.company.name||'').replace(/[^\p{L}\p{N}]/gu,'').charAt(0)||'Y').toUpperCase())}</div>`;
 return`<div class="brandrow">${mark}${g.showName?`<div><b>${esc(S.company.name||'[Your company]')}</b><small>${esc(S.company.email)}</small></div>`:''}</div>`}
 const ttlText=()=>S.titleText||L().title;
 const ttlSize=(n,base)=>n<=8?base:n<=12?Math.round(base*.72):Math.round(base*.55);
